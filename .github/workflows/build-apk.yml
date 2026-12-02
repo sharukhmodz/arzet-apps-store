@@ -25,7 +25,6 @@ jobs:
             exit 1
           fi
 
-          # Obfuscate inline <script> inside APK assets/index.html (keeping global onclick & Firebase keys safe)
           mkdir -p /tmp/obf
           npm --prefix /tmp/obf install --no-save javascript-obfuscator >/dev/null 2>&1
           node - <<'NODE_EOF'
@@ -167,6 +166,18 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="https" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="http" />
+                  </intent>
+              </queries>
               <application
                   android:allowBackup="true"
                   android:icon="@drawable/icon"
@@ -212,6 +223,7 @@ jobs:
 
           import android.annotation.SuppressLint
           import android.content.Intent
+          import android.content.pm.PackageManager
           import android.net.Uri
           import android.os.Bundle
           import android.view.View
@@ -299,11 +311,12 @@ jobs:
                   webView.webViewClient = object : WebViewClient() {
                       override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
                           val url = request?.url?.toString() ?: return false
-                          if (url.startsWith("mailto:") || url.endsWith(".apk")) {
-                              startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                              return true
+                          if (!request.isForMainFrame) return false
+                          if (url.startsWith("file://") || url.startsWith("about:") || url.startsWith("data:") || url.startsWith("javascript:")) {
+                              return false
                           }
-                          return false
+                          openExternalLink(url)
+                          return true
                       }
                   }
                   webView.webChromeClient = object : WebChromeClient() {
@@ -321,6 +334,42 @@ jobs:
                           fileChooserLauncher.launch(Intent.createChooser(intent, "Select Image"))
                           return true
                       }
+                  }
+              }
+
+              private fun openExternalLink(url: String) {
+                  try {
+                      if (url.startsWith("intent://")) {
+                          startActivity(Intent.parseUri(url, Intent.URI_INTENT_SCHEME))
+                          return
+                      }
+                      if (url.startsWith("http://") || url.startsWith("https://")) {
+                          val probeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
+                              .addCategory(Intent.CATEGORY_BROWSABLE)
+                          @Suppress("DEPRECATION")
+                          val browsers = packageManager.queryIntentActivities(probeIntent, PackageManager.MATCH_ALL)
+                          val browserIntents = browsers
+                              .map { it.activityInfo.packageName }
+                              .distinct()
+                              .map { pkg ->
+                                  Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+                                      setPackage(pkg)
+                                  }
+                              }
+                              .toMutableList()
+                          if (browserIntents.isNotEmpty()) {
+                              val first = browserIntents.removeAt(0)
+                              val chooser = Intent.createChooser(first, "Open with Browser")
+                              if (browserIntents.isNotEmpty()) {
+                                  chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, browserIntents.toTypedArray())
+                              }
+                              startActivity(chooser)
+                              return
+                          }
+                      }
+                      startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Open with"))
+                  } catch (_: Exception) {
+                      Toast.makeText(this, "No browser/app found to open link", Toast.LENGTH_SHORT).show()
                   }
               }
 
@@ -450,7 +499,7 @@ jobs:
 
                   @JavascriptInterface
                   fun openExternalUrl(url: String) {
-                      runOnUiThread { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                      runOnUiThread { openExternalLink(url) }
                   }
 
                   @JavascriptInterface
