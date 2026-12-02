@@ -12,7 +12,7 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Auto-Create Android Project & Connect Start.io SDK
+      - name: Auto-Create Android Project, Obfuscate JS & Connect Start.io SDK
         run: |
           mkdir -p app/src/main/java/com/arzet/appsstore app/src/main/res/layout app/src/main/res/drawable app/src/main/assets
 
@@ -24,6 +24,37 @@ jobs:
             echo "ERROR: Please upload index.html to the repository!"
             exit 1
           fi
+
+          # Obfuscate inline <script> inside APK assets/index.html (keeping global onclick & Firebase keys safe)
+          mkdir -p /tmp/obf
+          npm --prefix /tmp/obf install --no-save javascript-obfuscator >/dev/null 2>&1
+          node - <<'NODE_EOF'
+          const fs = require('fs');
+          const JavaScriptObfuscator = require('/tmp/obf/node_modules/javascript-obfuscator');
+          const file = 'app/src/main/assets/index.html';
+          let html = fs.readFileSync(file, 'utf8');
+          html = html.replace(/<script(?![^>]*\bsrc\b)[^>]*>([\s\S]*?)<\/script>/gi, (match, code) => {
+            if (!code || !code.trim()) return match;
+            const obf = JavaScriptObfuscator.obfuscate(code, {
+              compact: true,
+              controlFlowFlattening: false,
+              deadCodeInjection: false,
+              identifierNamesGenerator: 'hexadecimal',
+              renameGlobals: false,
+              rotateStringArray: true,
+              selfDefending: false,
+              shuffleStringArray: true,
+              splitStrings: true,
+              splitStringsChunkLength: 10,
+              stringArray: true,
+              stringArrayEncoding: ['base64'],
+              stringArrayThreshold: 0.75,
+              transformObjectKeys: false
+            }).getObfuscatedCode().replace(/<\/script>/gi, '<\\/script>');
+            return `<script>${obf}</script>`;
+          });
+          fs.writeFileSync(file, html, 'utf8');
+          NODE_EOF
 
           if [ -f "icon.png" ]; then
             cp icon.png app/src/main/res/drawable/icon.png
@@ -70,6 +101,17 @@ jobs:
           android.nonTransitiveRClass=true
           EOF
 
+          cat <<'EOF' > app/proguard-rules.pro
+          -keepattributes JavascriptInterface
+          -keepattributes *Annotation*
+          -keepclassmembers class * {
+              @android.webkit.JavascriptInterface <methods>;
+          }
+          -keep class com.arzet.appsstore.MainActivity$WebAppBridge { *; }
+          -keep class com.startapp.** { *; }
+          -dontwarn com.startapp.**
+          EOF
+
           cat <<'EOF' > app/build.gradle.kts
           plugins {
               id("com.android.application")
@@ -86,8 +128,21 @@ jobs:
                   versionName = "1.0"
               }
               buildTypes {
+                  debug {
+                      isMinifyEnabled = true
+                      isShrinkResources = true
+                      proguardFiles(
+                          getDefaultProguardFile("proguard-android-optimize.txt"),
+                          "proguard-rules.pro"
+                      )
+                  }
                   release {
-                      isMinifyEnabled = false
+                      isMinifyEnabled = true
+                      isShrinkResources = true
+                      proguardFiles(
+                          getDefaultProguardFile("proguard-android-optimize.txt"),
+                          "proguard-rules.pro"
+                      )
                   }
               }
               compileOptions {
@@ -179,8 +234,8 @@ jobs:
               private var currentStartIoId = "211428665"
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
 
-              // Testing ke liye true rakhein; Public release se pehle false kar dein
-              private val enableTestAds = true
+              // Real Ads ON (false = Real Ads, true = Test Ads)
+              private val enableTestAds = false
 
               private val fileChooserLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
