@@ -25,7 +25,6 @@ jobs:
             exit 1
           fi
 
-          # Remove laggy WebView blur, skip duplicate HTML loader (native 4D splash handles it) & fast JS obfuscation
           mkdir -p /tmp/obf
           npm --prefix /tmp/obf install --no-save javascript-obfuscator >/dev/null 2>&1
           node - <<'NODE_EOF'
@@ -308,11 +307,11 @@ jobs:
                       android:layout_width="match_parent"
                       android:layout_height="0dp"
                       android:layout_weight="1" />
-                  <com.startapp.sdk.ads.banner.Banner
-                      android:id="@+id/startAppBanner"
+                  <FrameLayout
+                      android:id="@+id/bannerContainer"
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:gravity="center" />
+                      android:background="#080602" />
               </LinearLayout>
 
               <FrameLayout
@@ -415,6 +414,7 @@ jobs:
           import android.content.Intent
           import android.net.Uri
           import android.os.Bundle
+          import android.view.Gravity
           import android.view.View
           import android.view.animation.DecelerateInterpolator
           import android.view.animation.LinearInterpolator
@@ -433,7 +433,8 @@ jobs:
 
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
-              private lateinit var startAppBanner: Banner
+              private lateinit var bannerContainer: FrameLayout
+              private var startAppBanner: Banner? = null
               private var splashOverlay: FrameLayout? = null
               private var splashAnimSet: AnimatorSet? = null
               private var rewardedAd: StartAppAd? = null
@@ -459,48 +460,65 @@ jobs:
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
 
+                  setContentView(R.layout.activity_main)
+                  webView = findViewById(R.id.webView)
+                  bannerContainer = findViewById(R.id.bannerContainer)
+                  splashOverlay = findViewById(R.id.splashOverlay)
+
+                  start4dSplashAnimation()
+
                   StartAppSDK.setTestAdsEnabled(enableTestAds)
                   StartAppSDK.initParams(this, currentStartIoId)
                       .setReturnAdsEnabled(false)
                       .setCallback {
                           runOnUiThread {
-                              if (bannerDesiredVisible) startAppBanner.loadAd()
+                              if (bannerDesiredVisible) loadStartIoBanner()
                               preloadRewardedAd()
                           }
                       }
                       .init()
                   StartAppAd.disableSplash()
 
-                  setContentView(R.layout.activity_main)
-                  webView = findViewById(R.id.webView)
-                  startAppBanner = findViewById(R.id.startAppBanner)
-                  splashOverlay = findViewById(R.id.splashOverlay)
+                  setupWebView()
+                  webView.loadUrl("file:///android_asset/index.html")
+              }
 
-                  start4dSplashAnimation()
-
-                  startAppBanner.setBannerListener(object : BannerListener {
-                      override fun onReceiveAd(view: View) {
-                          if (bannerDesiredVisible) {
-                              startAppBanner.visibility = View.VISIBLE
-                              startAppBanner.showBanner()
+              private fun loadStartIoBanner() {
+                  if (!bannerDesiredVisible || isFinishing) return
+                  if (startAppBanner == null) {
+                      val banner = Banner(this)
+                      banner.setBannerListener(object : BannerListener {
+                          override fun onReceiveAd(view: View) {
+                              if (bannerDesiredVisible) {
+                                  bannerContainer.visibility = View.VISIBLE
+                                  banner.visibility = View.VISIBLE
+                                  banner.showBanner()
+                              }
                           }
-                      }
-                      override fun onFailedToReceiveAd(view: View) {
-                          startAppBanner.visibility = View.GONE
-                          if (bannerDesiredVisible) {
-                              startAppBanner.postDelayed({
+                          override fun onFailedToReceiveAd(view: View) {
+                              bannerContainer.postDelayed({
                                   if (!isFinishing && bannerDesiredVisible) {
-                                      startAppBanner.loadAd()
+                                      startAppBanner?.loadAd()
                                   }
                               }, 15000)
                           }
-                      }
-                      override fun onImpression(view: View) {}
-                      override fun onClick(view: View) {}
-                  })
-
-                  setupWebView()
-                  webView.loadUrl("file:///android_asset/index.html")
+                          override fun onImpression(view: View) {}
+                          override fun onClick(view: View) {}
+                      })
+                      startAppBanner = banner
+                      bannerContainer.removeAllViews()
+                      bannerContainer.addView(
+                          banner,
+                          FrameLayout.LayoutParams(
+                              FrameLayout.LayoutParams.WRAP_CONTENT,
+                              FrameLayout.LayoutParams.WRAP_CONTENT,
+                              Gravity.CENTER_HORIZONTAL
+                          )
+                      )
+                  }
+                  bannerContainer.visibility = View.VISIBLE
+                  startAppBanner?.visibility = View.VISIBLE
+                  startAppBanner?.loadAd()
               }
 
               private fun start4dSplashAnimation() {
@@ -674,12 +692,13 @@ jobs:
                       if (appId.isNotBlank() && appId != currentStartIoId) {
                           currentStartIoId = appId
                           runOnUiThread {
+                              startAppBanner = null
                               StartAppSDK.setTestAdsEnabled(enableTestAds)
                               StartAppSDK.initParams(this@MainActivity, currentStartIoId)
                                   .setReturnAdsEnabled(false)
                                   .setCallback {
                                       runOnUiThread {
-                                          if (bannerDesiredVisible) startAppBanner.loadAd()
+                                          if (bannerDesiredVisible) loadStartIoBanner()
                                           preloadRewardedAd()
                                       }
                                   }
@@ -692,8 +711,8 @@ jobs:
                   fun setBannerVisible(visible: Boolean) {
                       bannerDesiredVisible = visible
                       runOnUiThread {
-                          startAppBanner.visibility = if (visible) View.VISIBLE else View.GONE
-                          if (visible) startAppBanner.loadAd()
+                          bannerContainer.visibility = if (visible) View.VISIBLE else View.GONE
+                          if (visible) loadStartIoBanner()
                       }
                   }
 
