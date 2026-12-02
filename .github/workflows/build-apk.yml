@@ -1,1347 +1,448 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ARZET APPS STORE</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-
-  <style>
-    :root {
-      --accent-primary: #ffd700;
-      --accent-secondary: #fff3b0;
-      --accent-deep: #b8860b;
-      --accent-glow: rgba(255, 215, 0, 0.58);
-      --btn-grad: linear-gradient(135deg, #ffd700 0%, #fff4b8 48%, #d4af37 100%);
-      --btn-text: #140e02;
-      --bg-page: #080602;
-      --bg-surface: rgba(20, 15, 6, 0.95);
-      --bg-card: linear-gradient(145deg, rgba(36, 28, 12, 0.97), rgba(14, 10, 4, 0.99));
-      --border-metallic: rgba(255, 215, 0, 0.48);
-      --text-main: #fffdf5;
-      --text-muted: #ebd99f;
-      --shadow-3d: 0 20px 46px rgba(0, 0, 0, 0.82), 0 0 30px rgba(255, 215, 0, 0.24);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    body {
-      margin: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-page);
-      background-image:
-        radial-gradient(circle at 18% 10%, rgba(255, 215, 0, 0.26), transparent 38%),
-        radial-gradient(circle at 86% 24%, rgba(212, 175, 55, 0.18), transparent 40%),
-        radial-gradient(circle at 50% 92%, rgba(255, 243, 176, 0.12), transparent 48%);
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow-x: hidden;
-      padding-bottom: 88px;
-    }
-
-    .hidden { display: none !important; }
-
-    /* APK MODE: HTML placeholder ad boxes hidden (real Start.io ads are native in APK) */
-    .in-apk .startio-banner-slot,
-    .in-apk .inline-startio-banner,
-    .in-apk .inline-banner-grid-item,
-    .in-apk .bottom-fixed-banner { display: none !important; }
-    .in-apk { padding-bottom: 24px !important; }
-
-    .metallic-text {
-      font-family: 'Cinzel', 'Plus Jakarta Sans', serif;
-      font-weight: 900;
-      letter-spacing: 1.2px;
-      background: linear-gradient(120deg, #fff8d6 0%, #ffd700 32%, #fff3b0 64%, #d4af37 100%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: metallicShine 4.5s linear infinite;
-      text-shadow: 0 0 26px rgba(255, 215, 0, 0.24);
-    }
-
-    @keyframes metallicShine { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
-
-    .startup-loader {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at center, #261c05 0%, #060401 78%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      animation: loaderAutoHide 0.55s ease 1.75s forwards;
-    }
-    @keyframes loaderAutoHide { 0% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; pointer-events: none; z-index: -1; } }
-    .startup-loader.fade-out { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
-
-    .loader-3d-stage { position: relative; width: 132px; height: 132px; perspective: 800px; display: flex; align-items: center; justify-content: center; }
-    .loader-ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid transparent; }
-    .ring-gold { border-top-color: #ffd700; border-bottom-color: #ffd700; box-shadow: 0 0 28px rgba(255, 215, 0, 0.78); animation: spin3dA 1.8s linear infinite; }
-    .ring-inner { inset: 11px; border-left-color: #fff4b8; border-right-color: #d4af37; animation: spin3dB 1.4s linear infinite; }
-    .loader-core { width: 78px; height: 78px; border-radius: 22px; overflow: hidden; border: 2px solid #ffd700; box-shadow: 0 0 34px rgba(255, 215, 0, 0.85); animation: vibrateFloat 2.2s ease-in-out infinite; }
-    .loader-core img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .loader-brand { margin: 22px 0 6px; font-size: 1.55rem; text-align: center; }
-    .loader-sub { color: #f6e6b0; font-size: 0.76rem; letter-spacing: 2px; margin: 0 0 18px; }
-    .loader-bar { width: 220px; height: 5px; border-radius: 99px; background: rgba(255, 215, 0, 0.16); overflow: hidden; }
-    .loader-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd700, #fff8d6, #ffd700); animation: loadFill 1.45s ease forwards; }
-
-    @keyframes spin3dA { 0% { transform: rotateX(45deg) rotateY(0deg) rotateZ(0deg); } 100% { transform: rotateX(45deg) rotateY(360deg) rotateZ(360deg); } }
-    @keyframes spin3dB { 0% { transform: rotateX(-55deg) rotateZ(0deg); } 100% { transform: rotateX(-55deg) rotateZ(-360deg); } }
-    @keyframes loadFill { 0% { width: 0%; } 100% { width: 100%; } }
-
-    .top-navbar { position: sticky; top: 0; z-index: 900; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); background: var(--bg-surface); border-bottom: 1px solid var(--border-metallic); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); }
-    .nav-inner { max-width: 1200px; margin: 0 auto; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; cursor: pointer; }
-    .nav-mini-logo { width: 40px; height: 40px; border-radius: 13px; overflow: hidden; border: 2px solid var(--accent-primary); box-shadow: 0 0 16px var(--accent-glow); }
-    .nav-mini-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title { font-size: 1.06rem; }
-    .nav-actions { display: flex; gap: 8px; }
-    .icon-btn { width: 40px; height: 40px; border-radius: 13px; border: 1px solid var(--border-metallic); background: var(--bg-card); color: var(--accent-primary); cursor: pointer; display: grid; place-items: center; font-size: 1.02rem; transition: transform 0.2s, box-shadow 0.2s; }
-    .icon-btn:hover { transform: translateY(-2px); box-shadow: 0 0 16px var(--accent-glow); }
-
-    .main-shell { max-width: 1200px; margin: 0 auto; padding: 16px; }
-
-    .hero-section {
-      position: relative; border-radius: 28px; padding: 42px 20px 30px;
-      background: radial-gradient(circle at 50% 22%, rgba(255, 215, 0, 0.26), transparent 56%), var(--bg-card);
-      border: 1.5px solid var(--border-metallic);
-      box-shadow: var(--shadow-3d), inset 0 1px 2px rgba(255, 243, 176, 0.22);
-      overflow: hidden; perspective: 1100px; text-align: center; margin-bottom: 22px;
-    }
-    .hero-crown-tag { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 99px; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; background: rgba(255, 215, 0, 0.16); border: 1px solid var(--border-metallic); color: var(--accent-primary); margin-bottom: 14px; box-shadow: 0 0 18px rgba(255, 215, 0, 0.22); }
-
-    .floating-bg-3d { position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: transform 0.15s ease-out; }
-    .real-app-icon { position: absolute; width: 60px; height: 60px; border-radius: 16px; display: flex; align-items: center; justify-content: center; overflow: hidden; opacity: 0.65; box-shadow: 0 14px 28px rgba(0, 0, 0, 0.58), inset 0 1.5px 2px rgba(255, 255, 255, 0.55), inset 0 -2px 4px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 215, 0, 0.35); }
-    .real-app-icon::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 48%; background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.02)); pointer-events: none; }
-    .real-app-icon svg { width: 34px; height: 34px; position: relative; z-index: 1; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35)); }
-
-    .icon-picsart { top: 10%; left: 5%; background: linear-gradient(135deg, #ff2a85 0%, #9b26ff 55%, #00d2ff 100%); animation: float3dA 7.2s ease-in-out infinite; }
-    .icon-capcut { top: 13%; right: 6%; background: linear-gradient(145deg, #1f242d 0%, #090b0f 100%); animation: float3dB 8s ease-in-out infinite; }
-    .icon-kinemaster { top: 50%; left: 4%; background: linear-gradient(135deg, #f43f5e 0%, #be123c 65%, #881337 100%); animation: float3dB 6.8s ease-in-out infinite; }
-    .icon-lightroom { bottom: 12%; left: 15%; background: linear-gradient(145deg, #001e36 0%, #001122 100%); border: 2px solid #31a8ff; animation: float3dA 7.6s ease-in-out infinite; }
-    .icon-spotify { top: 52%; right: 5%; background: linear-gradient(145deg, #1ed760 0%, #119c42 100%); animation: float3dA 8.4s ease-in-out infinite; }
-    .icon-ai { bottom: 12%; right: 16%; background: linear-gradient(135deg, #10a37f 0%, #0d6e58 55%, #172554 100%); animation: float3dB 6.5s ease-in-out infinite; }
-
-    @keyframes float3dA { 0%, 100% { transform: translate3d(0, 0, -20px) rotate(-7deg); } 50% { transform: translate3d(12px, -18px, 32px) rotate(8deg); } }
-    @keyframes float3dB { 0%, 100% { transform: translate3d(0, 0, 20px) rotate(7deg); } 50% { transform: translate3d(-12px, 16px, -25px) rotate(-8deg); } }
-
-    .hero-foreground { position: relative; z-index: 2; }
-    .owner-3d-badge { position: relative; width: 102px; height: 102px; margin: 0 auto 16px; border-radius: 28px; padding: 4px; background: linear-gradient(135deg, #ffd700, #fff8d6, #b8860b); box-shadow: 0 14px 36px rgba(255, 215, 0, 0.62), 0 0 32px rgba(255, 243, 176, 0.34); animation: vibrateFloat 2.8s ease-in-out infinite; }
-    .owner-3d-badge img { width: 100%; height: 100%; border-radius: 24px; object-fit: cover; display: block; }
-    @keyframes vibrateFloat { 0%, 100% { transform: translateY(0) rotate(0deg) scale(1); } 25% { transform: translateY(-5px) rotate(1.2deg) scale(1.02); } 50% { transform: translateY(-8px) rotate(-1.2deg) scale(1.03); } 75% { transform: translateY(-4px) rotate(0.8deg) scale(1.01); } }
-
-    .hero-title { margin: 0; font-size: clamp(1.55rem, 4.4vw, 2.55rem); font-weight: 900; display: inline-block; animation: heroBoldRun 1.45s cubic-bezier(0.22, 1, 0.36, 1) 1.6s 2 forwards, metallicShine 2.2s linear 1.6s 2 forwards; }
-    @keyframes heroBoldRun {
-      0% { transform: translateX(-28px) scale(0.95); letter-spacing: 5px; filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.35)); }
-      50% { transform: translateX(18px) scale(1.06); letter-spacing: 3px; filter: drop-shadow(0 0 26px rgba(255, 215, 0, 0.95)); }
-      100% { transform: translateX(0px) scale(1); letter-spacing: 1.5px; filter: drop-shadow(0 0 14px rgba(255, 215, 0, 0.5)); }
-    }
-
-    .hero-subtitle { margin: 8px 0 18px; color: var(--text-muted); font-size: 0.92rem; font-weight: 600; }
-    .hero-quick-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-bottom: 18px; }
-
-    .pill-btn { border: none; padding: 10px 16px; border-radius: 99px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: transform 0.2s, box-shadow 0.2s; }
-    .pill-btn:hover { transform: translateY(-2px); }
-    .gold-pill { background: var(--btn-grad); color: var(--btn-text); box-shadow: 0 6px 20px var(--accent-glow); }
-    .outline-gold-pill { background: rgba(255, 215, 0, 0.12); color: var(--text-main); border: 1px solid var(--border-metallic); }
-
-    .search-3d-box { max-width: 530px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.44); border: 1px solid var(--border-metallic); box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45); }
-    .search-3d-box i { color: var(--accent-primary); }
-    .search-3d-box input { width: 100%; background: transparent; border: none; outline: none; color: var(--text-main); font-size: 0.92rem; }
-
-    .neon-border-box { position: relative; border-radius: 20px; padding: 2.5px; overflow: hidden; box-shadow: 0 0 26px var(--accent-glow); }
-    .neon-border-box::before { content: ""; position: absolute; inset: -140%; background: conic-gradient(from 0deg, transparent 0deg, #ffd700 55deg, #fff8d6 95deg, #ffd700 135deg, transparent 190deg, #f59e0b 255deg, #ffd700 310deg, transparent 360deg); animation: rotateBorderLight 3.2s linear infinite; }
-    @keyframes rotateBorderLight { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    .neon-inner { position: relative; z-index: 1; border-radius: 18px; background: var(--bg-card); padding: 16px 18px; }
-
-    .update-banner { margin-bottom: 20px; }
-    .update-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .update-badge { background: var(--btn-grad); color: var(--btn-text); font-weight: 800; font-size: 0.72rem; padding: 5px 10px; border-radius: 99px; }
-    .update-text-wrap { flex: 1; min-width: 200px; }
-    .update-text-wrap strong { display: block; font-size: 0.96rem; color: var(--accent-primary); }
-    .update-text-wrap p { margin: 2px 0 0; font-size: 0.83rem; color: var(--text-muted); }
-    .update-action-btn { text-decoration: none; background: var(--btn-grad); color: var(--btn-text); font-weight: 800; font-size: 0.84rem; padding: 10px 16px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 14px var(--accent-glow); }
-
-    .category-bar-wrap { margin-bottom: 18px; }
-    .category-tabs { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-    .category-tabs::-webkit-scrollbar { display: none; }
-    .cat-tab { flex: 0 0 auto; padding: 10px 18px; border-radius: 14px; border: 1px solid var(--border-metallic); background: var(--bg-card); color: var(--text-main); font-weight: 700; font-size: 0.85rem; cursor: pointer; transition: all 0.25s; }
-    .cat-tab.active, .cat-tab:hover { background: var(--btn-grad); color: var(--btn-text); border-color: #fff8d6; box-shadow: 0 6px 18px var(--accent-glow); transform: translateY(-2px); }
-
-    .apps-feed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-    .app-card-3d { position: relative; border-radius: 22px; background: var(--bg-card); border: 1px solid var(--border-metallic); padding: 18px; box-shadow: var(--shadow-3d); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.28s, box-shadow 0.28s; }
-    .app-card-3d:hover { transform: translateY(-6px); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.65), 0 0 30px var(--accent-glow); }
-    .app-card-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-    .app-logo-3d { width: 68px; height: 68px; flex-shrink: 0; border-radius: 18px; padding: 2.5px; background: linear-gradient(135deg, #ffd700, #fff8d6, #b8860b); box-shadow: 0 8px 20px var(--accent-glow); animation: cardLogoFloat 3s ease-in-out infinite; }
-    .app-logo-3d img { width: 100%; height: 100%; border-radius: 16px; object-fit: cover; display: block; }
-    @keyframes cardLogoFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(1.5deg); } }
-    .app-card-head-info { flex: 1; min-width: 0; }
-    .app-card-cat { display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: rgba(255, 215, 0, 0.16); color: var(--accent-primary); border: 1px solid var(--border-metallic); margin-bottom: 5px; }
-    .app-card-title { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--text-main); line-height: 1.25; }
-    .app-card-meta { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
-    .app-about-box { background: rgba(255, 215, 0, 0.05); border: 1px solid rgba(255, 215, 0, 0.24); border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; cursor: pointer; }
-    .about-label { display: flex; justify-content: space-between; align-items: center; font-size: 0.73rem; font-weight: 800; text-transform: uppercase; color: var(--accent-primary); margin-bottom: 4px; }
-    .about-desc-text { margin: 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.48; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .app-about-box.expanded .about-desc-text { -webkit-line-clamp: unset; display: block; }
-    .card-download-btn { width: 100%; border: none; border-radius: 14px; padding: 12px 16px; font-weight: 800; font-size: 0.88rem; cursor: pointer; background: var(--btn-grad); color: var(--btn-text); box-shadow: 0 6px 20px var(--accent-glow); display: flex; align-items: center; justify-content: center; gap: 8px; }
-
-    .inline-banner-grid-item { grid-column: 1 / -1; }
-    .inline-startio-banner, .startio-banner-slot { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: linear-gradient(90deg, rgba(255, 215, 0, 0.12), rgba(255, 243, 176, 0.06), rgba(255, 215, 0, 0.12)); border: 1px dashed var(--border-metallic); font-size: 0.78rem; color: var(--text-muted); min-height: 54px; text-align: center; }
-    .ad-tag { background: var(--accent-primary); color: var(--btn-text); font-weight: 900; font-size: 0.65rem; padding: 2px 6px; border-radius: 5px; }
-    .bottom-fixed-banner { position: fixed; bottom: 0; left: 0; right: 0; z-index: 850; background: var(--bg-surface); backdrop-filter: blur(12px); border-top: 1px solid var(--border-metallic); padding: 6px 12px; }
-    .bottom-fixed-banner .startio-banner-slot { max-width: 728px; margin: 0 auto; min-height: 50px; padding: 6px 12px; }
-
-    .luxury-footer { margin-top: 38px; padding: 28px 18px; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--border-metallic); text-align: center; box-shadow: var(--shadow-3d); }
-    .footer-project-box { max-width: 720px; margin: 0 auto 24px; text-align: left; }
-    .project-box-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-    .project-box-text { flex: 1; min-width: 220px; }
-    .project-badge { display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.8px; color: var(--btn-text); background: var(--btn-grad); padding: 4px 10px; border-radius: 99px; margin-bottom: 6px; }
-    .project-box-text strong { display: block; font-size: 1rem; color: var(--accent-primary); }
-    .project-box-text p { margin: 3px 0 0; font-size: 0.82rem; color: var(--text-muted); }
-
-    .footer-brand { font-size: 1.32rem; }
-    .footer-tagline { margin: 5px 0 16px; color: var(--text-muted); font-size: 0.82rem; }
-    .footer-socials { display: flex; justify-content: center; gap: 14px; margin-bottom: 16px; }
-    .social-orb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; text-decoration: none; color: var(--btn-text); background: var(--btn-grad); font-size: 1.15rem; box-shadow: 0 6px 18px var(--accent-glow); }
-    .footer-divider { height: 1px; background: var(--border-metallic); margin: 12px auto; max-width: 320px; }
-    .footer-copy { margin: 0; font-size: 0.84rem; font-weight: 800; color: var(--accent-primary); }
-
-    .modal-overlay { position: fixed; inset: 0; z-index: 1500; background: rgba(0, 0, 0, 0.84); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
-    .modal-card { position: relative; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; border-radius: 24px; background: var(--bg-card); border: 1px solid var(--border-metallic); padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82); }
-    .detail-modal-card { max-width: 720px; }
-    .admin-dashboard-card { max-width: 960px; }
-    .modal-close-btn { position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border-metallic); background: rgba(255, 215, 0, 0.12); color: var(--text-main); cursor: pointer; z-index: 5; }
-    .static-close { position: static; }
-    .modal-title { margin: 0 0 14px; font-size: 1.2rem; }
-    .detail-header { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; padding-right: 36px; }
-    .detail-logo-3d { width: 76px; height: 76px; border-radius: 20px; padding: 3px; background: linear-gradient(135deg, #ffd700, #fff8d6); flex-shrink: 0; animation: cardLogoFloat 3s ease-in-out infinite; }
-    .detail-logo-3d img { width: 100%; height: 100%; border-radius: 17px; object-fit: cover; }
-    .detail-cat-chip { font-size: 0.7rem; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: rgba(255, 215, 0, 0.16); color: var(--accent-primary); }
-    .detail-title { margin: 4px 0 2px; font-size: 1.35rem; font-weight: 900; }
-    .detail-store-mark { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
-
-    .slider-section { margin-bottom: 14px; }
-    .slider-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .slider-head h4 { margin: 0; font-size: 0.92rem; }
-    .slider-arrows { display: flex; gap: 6px; }
-    .slider-arrows button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-metallic); background: rgba(255, 215, 0, 0.1); color: var(--text-main); cursor: pointer; }
-    .screenshots-3d-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 6px 2px 10px; perspective: 900px; }
-    .screenshots-3d-track::-webkit-scrollbar { height: 6px; }
-    .screenshots-3d-track::-webkit-scrollbar-thumb { background: var(--accent-primary); border-radius: 99px; }
-    .shot-slide-3d { flex: 0 0 74%; max-width: 340px; height: 200px; scroll-snap-align: center; border-radius: 16px; overflow: hidden; border: 2px solid var(--border-metallic); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); transform: rotateY(2deg); }
-    .shot-slide-3d img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .slider-dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
-    .slider-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 215, 0, 0.28); cursor: pointer; transition: all 0.2s; }
-    .slider-dot.active { background: var(--accent-primary); width: 20px; border-radius: 99px; }
-    .detail-banner-slot { margin: 12px 0; }
-    .detail-meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 560px) { .detail-meta-grid { grid-template-columns: repeat(4, 1fr); } }
-    .meta-box { padding: 10px; border-radius: 14px; background: rgba(255, 215, 0, 0.05); border: 1px solid var(--border-metallic); }
-    .meta-box span { display: block; font-size: 0.7rem; color: var(--text-muted); }
-    .meta-box strong { font-size: 0.84rem; color: var(--text-main); }
-    .detail-desc-box { padding: 14px; border-radius: 16px; background: rgba(255, 215, 0, 0.05); border: 1px solid var(--border-metallic); }
-    .detail-desc-box h4 { margin: 0 0 6px; font-size: 0.92rem; color: var(--accent-primary); }
-    .detail-desc-box p { margin: 0; font-size: 0.87rem; line-height: 1.6; color: var(--text-muted); white-space: pre-line; }
-
-    .reward-download-area { margin-top: 12px; text-align: center; }
-    .reward-status-msg { margin: 0 0 10px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
-    .reward-status-msg.error { color: #f87171; }
-    .reward-status-msg.success { color: #4ade80; }
-    .download-3d-btn { width: 100%; border: none; border-radius: 16px; padding: 15px 20px; font-size: 1rem; font-weight: 900; cursor: pointer; background: var(--btn-grad); color: var(--btn-text); box-shadow: 0 10px 28px var(--accent-glow); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-    .download-3d-btn.unlocked { background: linear-gradient(135deg, #22c55e, #86efac); color: #052e16; box-shadow: 0 10px 28px rgba(34, 197, 94, 0.4); }
-    .download-3d-btn.retry { background: linear-gradient(135deg, #ef4444, #fca5a5); color: #fff; }
-
-    .setting-links-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-    .setting-action-btn { padding: 12px; border-radius: 12px; border: 1px solid var(--border-metallic); background: rgba(255, 215, 0, 0.07); color: var(--text-main); font-weight: 700; font-size: 0.82rem; cursor: pointer; display: flex; align-items: center; gap: 7px; }
-    .hidden-admin-footer { margin-top: 22px; text-align: center; }
-    .hidden-admin-footer hr { border: none; border-top: 1px solid var(--border-metallic); margin-bottom: 12px; }
-    .hidden-admin-trigger { background: transparent; border: 1px dashed var(--border-metallic); color: var(--text-muted); padding: 8px 16px; border-radius: 10px; font-size: 0.78rem; cursor: pointer; }
-
-    .clean-form label { display: block; font-size: 0.8rem; font-weight: 700; margin: 10px 0 5px; }
-    .clean-form input, .clean-form select, .clean-form textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-metallic); background: rgba(0, 0, 0, 0.34); color: var(--text-main); font-family: inherit; font-size: 0.88rem; outline: none; }
-    .gold-btn { border: none; border-radius: 12px; padding: 11px 16px; font-weight: 800; cursor: pointer; background: var(--btn-grad); color: var(--btn-text); display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
-    .gold-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .outline-gold-btn { border: 1px solid var(--border-metallic); border-radius: 12px; padding: 10px 14px; background: transparent; color: var(--text-main); font-weight: 700; cursor: pointer; }
-    .danger-outline-btn { border: 1px solid #ef4444; border-radius: 12px; padding: 10px 14px; background: rgba(239, 68, 68, 0.12); color: #f87171; font-weight: 700; cursor: pointer; }
-    .full-w { width: 100%; margin-top: 12px; }
-
-    .chat-name-bar { margin-bottom: 10px; }
-    .chat-name-bar input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border-metallic); background: rgba(0,0,0,0.25); color: var(--text-main); }
-    .chat-messages-box { height: 260px; overflow-y: auto; padding: 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-metallic); display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
-    .chat-bubble { max-width: 82%; padding: 9px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.4; }
-    .chat-bubble.user { align-self: flex-end; background: var(--btn-grad); color: var(--btn-text); font-weight: 600; }
-    .chat-bubble.admin { align-self: flex-start; background: rgba(255, 215, 0, 0.14); color: var(--text-main); }
-    .chat-input-bar { display: flex; gap: 8px; }
-    .chat-input-bar input { flex: 1; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-metallic); background: rgba(0, 0, 0, 0.25); color: var(--text-main); }
-
-    .admin-login-box { max-width: 420px; padding: 3px; }
-    .admin-lock-icon { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 16px; background: var(--btn-grad); color: var(--btn-text); display: grid; place-items: center; font-size: 1.5rem; }
-    .admin-auth-note { text-align: center; font-size: 0.78rem; color: var(--text-muted); margin-top: -8px; }
-    .error-text { color: #f87171; font-size: 0.82rem; font-weight: 700; }
-    .admin-top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .admin-top-actions { display: flex; gap: 8px; align-items: center; }
-    .admin-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
-    .admin-tab { padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border-metallic); background: transparent; color: var(--text-main); font-weight: 700; cursor: pointer; }
-    .admin-tab.active { background: var(--accent-primary); color: var(--btn-text); }
-    .admin-tab-pane { display: none; }
-    .admin-tab-pane.active { display: block; }
-    .admin-form-card { padding: 16px; border-radius: 16px; background: rgba(255, 215, 0, 0.04); border: 1px solid var(--border-metallic); margin-bottom: 18px; }
-    .form-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
-    .form-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-    .media-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-    .upload-pill { flex-shrink: 0; padding: 9px 12px; border-radius: 10px; background: rgba(255, 215, 0, 0.2); border: 1px solid var(--border-metallic); color: var(--accent-primary); font-size: 0.78rem; font-weight: 700; cursor: pointer; margin: 0 !important; }
-    .mini-thumb { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; }
-    .screenshots-admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    .form-actions-row { display: flex; gap: 10px; margin-top: 14px; }
-    .toggle-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
-    .check-card { display: flex !important; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-metallic); }
-    .check-card input { width: auto !important; }
-    .admin-posts-list, .admin-feedback-list { display: flex; flex-direction: column; gap: 10px; }
-    .admin-item-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 14px; background: rgba(255, 215, 0, 0.05); border: 1px solid var(--border-metallic); }
-    .admin-item-left { display: flex; align-items: center; gap: 10px; }
-    .admin-item-left img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
-    .admin-chat-layout { display: grid; grid-template-columns: 220px 1fr; gap: 12px; }
-    @media (max-width: 680px) { .admin-chat-layout { grid-template-columns: 1fr; } }
-    .chat-thread-btn { width: 100%; text-align: left; padding: 10px; border-radius: 10px; border: 1px solid var(--border-metallic); background: rgba(255, 215, 0, 0.05); color: var(--text-main); margin-bottom: 6px; cursor: pointer; }
-    .chat-thread-btn.active { border-color: var(--accent-primary); background: rgba(255, 215, 0, 0.18); }
-
-    .reward-sim-card { max-width: 440px; padding: 3px; text-align: center; }
-    .reward-sim-top { display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 12px; }
-    .ad-badge { background: var(--accent-primary); color: var(--btn-text); font-weight: 900; padding: 2px 8px; border-radius: 6px; }
-    .reward-sim-player { padding: 24px 14px; border-radius: 16px; background: rgba(0, 0, 0, 0.42); border: 1px solid var(--border-metallic); margin-bottom: 14px; }
-    .sim-video-pulse { font-size: 2.5rem; color: var(--accent-primary); margin-bottom: 8px; animation: cardLogoFloat 1.5s infinite; }
-    .sim-progress-bar { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 10px; }
-    #simProgressFill { height: 100%; width: 0%; background: var(--btn-grad); transition: width 0.3s linear; }
-    .reward-sim-actions { display: flex; flex-direction: column; gap: 8px; }
-    .toast-box { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); z-index: 3000; padding: 11px 18px; border-radius: 12px; background: var(--btn-grad); color: var(--btn-text); font-weight: 800; font-size: 0.85rem; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    .empty-state { text-align: center; padding: 40px 16px; color: var(--text-muted); }
-    .empty-state i { font-size: 2.6rem; color: var(--accent-primary); margin-bottom: 10px; }
-  </style>
-</head>
-<body>
-
-  <div id="startupLoader" class="startup-loader">
-    <div class="loader-3d-stage">
-      <div class="loader-ring ring-gold"></div>
-      <div class="loader-ring ring-inner"></div>
-      <div class="loader-core"><img src="https://i.ibb.co/67ffG6VP/Picsart-26-10-17-10-12-54-117.png" alt="Logo" /></div>
-    </div>
-    <h1 class="loader-brand metallic-text brand-b64">ARZET APPS STORE</h1>
-    <p class="loader-sub">INITIALIZING PURE 24K GOLD VAULT...</p>
-    <div class="loader-bar"><div class="loader-bar-fill"></div></div>
-  </div>
-
-  <header class="top-navbar">
-    <div class="nav-inner">
-      <div class="brand-wrap" onclick="scrollToTopSmooth()">
-        <div class="nav-mini-logo"><img src="https://i.ibb.co/67ffG6VP/Picsart-26-10-17-10-12-54-117.png" alt="Logo" /></div>
-        <span class="brand-title metallic-text brand-b64">ARZET APPS STORE</span>
-      </div>
-      <div class="nav-actions">
-        <button class="icon-btn" onclick="openSupportModal()" title="Support Chat"><i class="fa-solid fa-headset"></i></button>
-        <button class="icon-btn" onclick="openSettingsModal()" title="Settings"><i class="fa-solid fa-gear"></i></button>
-      </div>
-    </div>
-  </header>
-
-  <main class="main-shell">
-    <section class="hero-section">
-      <div class="floating-bg-3d" id="floatingBg3d">
-        <div class="real-app-icon icon-picsart" title="PicsArt">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="27" r="14" stroke="#fff" stroke-width="6"/><path d="M21 27V50" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="27" r="5" fill="#fff"/></svg>
-        </div>
-        <div class="real-app-icon icon-capcut" title="CapCut">
-          <svg viewBox="0 0 64 64" fill="none"><path d="M16 20L44 32L16 44" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 18L22 32L48 46" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="real-app-icon icon-kinemaster" title="KineMaster">
-          <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="21" stroke="#ffd700" stroke-width="3.5"/><path d="M23 18V46M23 32L41 19M28 30L42 45" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <div class="real-app-icon icon-lightroom" title="Lightroom">
-          <svg viewBox="0 0 64 64" fill="none"><text x="13" y="42" fill="#31a8ff" font-family="Arial, sans-serif" font-weight="900" font-size="28">Lr</text></svg>
-        </div>
-        <div class="real-app-icon icon-spotify" title="Spotify">
-          <svg viewBox="0 0 64 64" fill="none"><path d="M16 24C27 20 40 21 49 26" stroke="#081c0f" stroke-width="5" stroke-linecap="round"/><path d="M19 34C28 31 38 32 45 36" stroke="#081c0f" stroke-width="4.5" stroke-linecap="round"/><path d="M22 43C29 41 36 41.5 41 44.5" stroke="#081c0f" stroke-width="4" stroke-linecap="round"/></svg>
-        </div>
-        <div class="real-app-icon icon-ai" title="AI APK">
-          <svg viewBox="0 0 64 64" fill="none"><path d="M32 12L37 25L50 30L37 35L32 48L27 35L14 30L27 25L32 12Z" fill="#fff"/><circle cx="48" cy="17" r="4" fill="#ffd700"/></svg>
-        </div>
-      </div>
-
-      <div class="hero-foreground">
-        <div class="hero-crown-tag"><i class="fa-solid fa-crown"></i> OFFICIAL 24K GOLD EDITION</div>
-        <div class="owner-3d-badge"><img src="https://i.ibb.co/67ffG6VP/Picsart-26-10-17-10-12-54-117.png" alt="Owner" /></div>
-        <div><h1 class="hero-title metallic-text brand-b64">ARZET APPS STORE</h1></div>
-        <p class="hero-subtitle">Pure 24K Gold Luxury Vault • Verified APKs</p>
-
-        <div class="hero-quick-bar">
-          <button class="pill-btn gold-pill" onclick="shareStoreApp()"><i class="fa-solid fa-share-nodes"></i> Share APK to Friends</button>
-          <button class="pill-btn outline-gold-pill" onclick="openFeedbackModal()"><i class="fa-solid fa-star"></i> Feedback</button>
-          <button class="pill-btn outline-gold-pill" onclick="mailToAdmin()"><i class="fa-solid fa-envelope"></i> Mail Admin</button>
-        </div>
-        <div class="search-3d-box">
-          <i class="fa-solid fa-magnifying-glass"></i>
-          <input type="text" id="searchInput" placeholder="Search Editing Apps, Games, Tools, AI APK..." oninput="handleSearch()" />
-        </div>
-      </div>
-    </section>
-
-    <section class="neon-border-box update-banner" id="updateBannerSection">
-      <div class="neon-inner update-inner">
-        <div class="update-badge"><i class="fa-solid fa-bolt"></i> UPDATE NOTICE</div>
-        <div class="update-text-wrap">
-          <strong id="updateBannerTitle">Latest Store Update</strong>
-          <p id="updateBannerMsg">All latest APKs verified & updated! Stay tuned for VIP drops.</p>
-        </div>
-        <a id="updateBannerBtn" href="#" target="_blank" rel="noopener" class="update-action-btn" onclick="handleUpdateBtnClick(event)"><i class="fa-solid fa-cloud-arrow-down"></i> Update APK</a>
-      </div>
-    </section>
-
-    <section class="category-bar-wrap">
-      <div class="category-tabs" id="categoryTabs">
-        <button class="cat-tab active" data-cat="All" onclick="selectCategory('All')">All</button>
-        <button class="cat-tab" data-cat="Editing Apps" onclick="selectCategory('Editing Apps')">Editing Apps</button>
-        <button class="cat-tab" data-cat="Games" onclick="selectCategory('Games')">Games</button>
-        <button class="cat-tab" data-cat="Tools" onclick="selectCategory('Tools')">Tools</button>
-        <button class="cat-tab" data-cat="AI APK" onclick="selectCategory('AI APK')">AI APK</button>
-      </div>
-    </section>
-
-    <section class="apps-feed-section">
-      <div id="appsFeedGrid" class="apps-feed-grid"></div>
-      <div id="emptyFeedState" class="empty-state hidden">
-        <i class="fa-solid fa-box-open"></i><h3>No APKs Found</h3><p>Try selecting another category or clearing your search.</p>
-      </div>
-    </section>
-
-    <footer class="luxury-footer">
-      <div class="footer-project-box neon-border-box">
-        <div class="neon-inner project-box-inner">
-          <div class="project-box-text">
-            <span class="project-badge"><i class="fa-solid fa-laptop-code"></i> CUSTOM BUILD SERVICE</span>
-            <strong>Need Any Projects, Websites & APK Build?</strong>
-            <p>Message me directly for custom Android APKs, Websites & 3D Projects!</p>
-          </div>
-          <button class="gold-btn" onclick="openSupportModal()"><i class="fa-solid fa-comment-dots"></i> Message Me</button>
-        </div>
-      </div>
-
-      <div class="footer-brand metallic-text brand-b64">ARZET APPS STORE</div>
-      <p class="footer-tagline">Pure 24K Gold Luxury 3D Store</p>
-      <div class="footer-socials">
-        <a href="https://t.me/" target="_blank" rel="noopener" id="socialLink1" class="social-orb" title="Telegram"><i class="fa-brands fa-telegram"></i></a>
-        <a href="https://instagram.com/" target="_blank" rel="noopener" id="socialLink2" class="social-orb" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
-        <a href="https://youtube.com/" target="_blank" rel="noopener" id="socialLink3" class="social-orb" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-      </div>
-      <div class="footer-divider"></div>
-      <p class="footer-copy" id="footerCopyText">© ARZET APPS STORE — All Rights Reserved</p>
-    </footer>
-  </main>
-
-  <div id="bottomFixedBanner" class="bottom-fixed-banner">
-    <div class="startio-banner-slot" data-ad-slot="bottom-fixed">
-      <span class="ad-tag">AD</span>
-      <span class="ad-label">Start.io Banner Ad (Active in APK) • ID: <b class="live-startio-id">211428665</b></span>
-    </div>
-  </div>
-
-  <div id="appDetailModal" class="modal-overlay hidden">
-    <div class="modal-card detail-modal-card">
-      <button class="modal-close-btn" onclick="closeModal('appDetailModal')"><i class="fa-solid fa-xmark"></i></button>
-      <div class="detail-header">
-        <div class="detail-logo-3d"><img id="detailLogo" src="" alt="APK Logo" /></div>
-        <div class="detail-title-group">
-          <span class="detail-cat-chip" id="detailCategory">Category</span>
-          <h2 id="detailTitle" class="detail-title">App Title</h2>
-          <p class="detail-store-mark" id="detailStoreMark">Verified Build</p>
-        </div>
-      </div>
-
-      <div class="slider-section">
-        <div class="slider-head">
-          <h4><i class="fa-solid fa-images"></i> APK Screenshots</h4>
-          <div class="slider-arrows">
-            <button onclick="slideScreenshots(-1)"><i class="fa-solid fa-chevron-left"></i></button>
-            <button onclick="slideScreenshots(1)"><i class="fa-solid fa-chevron-right"></i></button>
-          </div>
-        </div>
-        <div class="screenshots-3d-track" id="screenshotsTrack" onscroll="updateSliderDots()"></div>
-        <div class="slider-dots" id="sliderDots"></div>
-      </div>
-
-      <div class="inline-startio-banner detail-banner-slot" data-ad-slot="detail-after-slider">
-        <span class="ad-tag">AD</span>
-        <span class="ad-label">Start.io Banner Ad (Screenshots) • ID: <b class="live-startio-id">211428665</b></span>
-      </div>
-
-      <div class="detail-meta-grid">
-        <div class="meta-box"><span>Version</span><strong id="detailVersion">v1.0</strong></div>
-        <div class="meta-box"><span>Size</span><strong id="detailSize">45 MB</strong></div>
-        <div class="meta-box"><span>Category</span><strong id="detailMetaCat">Tools</strong></div>
-        <div class="meta-box"><span>Features</span><strong id="detailFeatures">Unlocked</strong></div>
-      </div>
-
-      <div class="detail-desc-box">
-        <h4><i class="fa-solid fa-circle-info"></i> About & Features</h4>
-        <p id="detailFullDesc"></p>
-      </div>
-
-      <div class="inline-startio-banner detail-banner-slot" data-ad-slot="detail-before-download">
-        <span class="ad-tag">AD</span>
-        <span class="ad-label">Start.io Banner Ad (Download) • ID: <b class="live-startio-id">211428665</b></span>
-      </div>
-
-      <div class="reward-download-area">
-        <p id="rewardStatusMsg" class="reward-status-msg">Watch full Rewarded Video Ad to unlock instant APK download.</p>
-        <button id="mainRewardDownloadBtn" class="download-3d-btn" onclick="handleMainDownloadClick()"><i class="fa-solid fa-play-circle"></i> Download APK</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="rewardAdOverlay" class="modal-overlay hidden">
-    <div class="modal-card reward-sim-card neon-border-box">
-      <div class="neon-inner">
-        <div class="reward-sim-top">
-          <span class="ad-badge">START.IO REWARDED VIDEO (WEB PREVIEW)</span>
-          <span class="ad-id-mini">App ID: <b class="live-startio-id">211428665</b></span>
-        </div>
-        <div class="reward-sim-player">
-          <div class="sim-video-pulse"><i class="fa-solid fa-clapperboard"></i></div>
-          <h3 id="simAdTitle">Sponsored Rewarded Ad</h3>
-          <p id="simAdTimerText">Please watch full video: <b id="simCountdown">5</b>s remaining</p>
-          <small style="color:var(--text-muted);display:block;margin-top:4px;">Real Start.io Video runs inside Android APK build.</small>
-          <div class="sim-progress-bar"><div id="simProgressFill"></div></div>
-        </div>
-        <div class="reward-sim-actions">
-          <button id="simCompleteBtn" class="gold-btn" disabled onclick="completeBrowserSimulatedAd()"><i class="fa-solid fa-lock"></i> Wait <span id="simBtnSec">5</span>s...</button>
-          <button class="danger-outline-btn" onclick="cancelBrowserSimulatedAd()"><i class="fa-solid fa-xmark"></i> Close / Skip (No Reward)</button>
-          <button class="outline-gold-btn" onclick="failBrowserSimulatedAd()"><i class="fa-solid fa-triangle-exclamation"></i> Simulate Ad Failed</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="settingsModal" class="modal-overlay hidden">
-    <div class="modal-card settings-modal-card">
-      <button class="modal-close-btn" onclick="closeModal('settingsModal')"><i class="fa-solid fa-xmark"></i></button>
-      <h2 class="modal-title metallic-text"><i class="fa-solid fa-sliders"></i> STORE SETTINGS</h2>
-      <p style="font-size:0.82rem;color:var(--text-muted);margin-top:-6px;">Pure 24K Gold Luxury Edition</p>
-      <div class="setting-links-grid">
-        <button class="setting-action-btn" onclick="closeModal('settingsModal'); openFeedbackModal();"><i class="fa-solid fa-comment-dots"></i> Send Feedback</button>
-        <button class="setting-action-btn" onclick="closeModal('settingsModal'); openSupportModal();"><i class="fa-solid fa-headset"></i> Admin Support Chat</button>
-        <button class="setting-action-btn" onclick="mailToAdmin()"><i class="fa-solid fa-envelope"></i> Mail to Admin</button>
-        <button class="setting-action-btn" onclick="shareStoreApp()"><i class="fa-solid fa-share-nodes"></i> Share Store</button>
-      </div>
-      <div class="hidden-admin-footer">
-        <hr />
-        <button id="settingsAdminBtn" class="hidden-admin-trigger" onclick="handleSettingsAdminEntry()"><i class="fa-solid fa-shield-halved"></i> <span id="settingsAdminText">Admin Login</span></button>
-      </div>
-    </div>
-  </div>
-
-  <div id="feedbackModal" class="modal-overlay hidden">
-    <div class="modal-card">
-      <button class="modal-close-btn" onclick="closeModal('feedbackModal')"><i class="fa-solid fa-xmark"></i></button>
-      <h2 class="modal-title metallic-text"><i class="fa-solid fa-star"></i> USER FEEDBACK</h2>
-      <form onsubmit="submitFeedback(event)" class="clean-form">
-        <label>Your Name</label><input type="text" id="fbName" required placeholder="Enter your name" />
-        <label>Rating</label>
-        <select id="fbRating">
-          <option value="5">★★★★★ — 5/5 Luxury</option>
-          <option value="4">★★★★☆ — 4/5 Great</option>
-          <option value="3">★★★☆☆ — 3/5 Good</option>
-          <option value="2">★★☆☆☆ — 2/5 Needs Fix</option>
-          <option value="1">★☆☆☆☆ — 1/5 Issue</option>
-        </select>
-        <label>Feedback / App Request</label><textarea id="fbMessage" rows="4" required placeholder="Tell us your experience or request an APK..."></textarea>
-        <button type="submit" class="gold-btn full-w"><i class="fa-solid fa-paper-plane"></i> Submit Feedback</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="supportModal" class="modal-overlay hidden">
-    <div class="modal-card chat-modal-card">
-      <button class="modal-close-btn" onclick="closeModal('supportModal')"><i class="fa-solid fa-xmark"></i></button>
-      <h2 class="modal-title metallic-text"><i class="fa-solid fa-headset"></i> ADMIN SUPPORT CHAT</h2>
-      <div class="chat-name-bar"><input type="text" id="chatUserNameInput" placeholder="Your Name (e.g. Rahul)" onchange="saveChatUserName()" /></div>
-      <div id="userChatMessages" class="chat-messages-box"><div class="chat-bubble admin">Welcome! Send a message for support or project/APK build inquiry.</div></div>
-      <form onsubmit="sendUserChatMessage(event)" class="chat-input-bar">
-        <input type="text" id="userChatInput" placeholder="Type your message to Admin..." required />
-        <button type="submit" class="gold-btn"><i class="fa-solid fa-paper-plane"></i></button>
-      </form>
-    </div>
-  </div>
-
-  <div id="adminLoginModal" class="modal-overlay hidden">
-    <div class="modal-card neon-border-box admin-login-box">
-      <div class="neon-inner">
-        <button class="modal-close-btn" onclick="closeModal('adminLoginModal')"><i class="fa-solid fa-xmark"></i></button>
-        <div class="admin-lock-icon"><i class="fa-solid fa-user-shield"></i></div>
-        <h2 class="modal-title metallic-text" style="text-align:center;">ADMIN LOGIN</h2>
-        <p class="admin-auth-note" id="adminAuthNote">Firebase Auth Verified Only</p>
-        <form onsubmit="handleAdminLogin(event)" class="clean-form">
-          <label>Admin Email</label><input type="email" id="adminLoginEmail" required placeholder="admin@example.com" />
-          <label>Password</label><input type="password" id="adminLoginPassword" required placeholder="••••••••" />
-          <p id="adminLoginError" class="error-text hidden"></p>
-          <button type="submit" id="adminLoginSubmitBtn" class="gold-btn full-w"><i class="fa-solid fa-right-to-bracket"></i> Unlock Admin Panel</button>
-        </form>
-      </div>
-    </div>
-  </div>
-
-  <div id="adminPanelModal" class="modal-overlay hidden">
-    <div class="modal-card admin-dashboard-card">
-      <div class="admin-top-bar">
-        <div><h2 class="metallic-text" id="adminPanelBrand" style="margin:0;">ADMIN PANEL</h2><small id="adminLoggedEmail">Authenticated Admin</small></div>
-        <div class="admin-top-actions">
-          <button class="danger-outline-btn" onclick="handleAdminLogout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
-          <button class="modal-close-btn static-close" onclick="closeModal('adminPanelModal')"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      </div>
-
-      <div class="admin-tabs">
-        <button class="admin-tab active" onclick="switchAdminTab('posts', this)">APK Posts</button>
-        <button class="admin-tab" onclick="switchAdminTab('ads', this)">Ads & Settings</button>
-        <button class="admin-tab" onclick="switchAdminTab('chats', this)">Support Chats</button>
-        <button class="admin-tab" onclick="switchAdminTab('feedbacks', this)">Feedbacks</button>
-      </div>
-
-      <div id="adminTab-posts" class="admin-tab-pane active">
-        <form id="apkPostForm" onsubmit="saveApkPost(event)" class="clean-form admin-form-card">
-          <h3 id="apkFormHeading">Add New APK Post</h3>
-          <input type="hidden" id="editPostId" />
-          <div class="form-grid-2">
-            <div>
-              <label>Category</label>
-              <select id="postCategory" required>
-                <option value="Editing Apps">Editing Apps</option>
-                <option value="Games">Games</option>
-                <option value="Tools">Tools</option>
-                <option value="AI APK">AI APK</option>
-              </select>
-            </div>
-            <div><label>APK Title (Bold)</label><input type="text" id="postTitle" required placeholder="e.g. PicsArt Gold Pro" /></div>
-            <div><label>Version</label><input type="text" id="postVersion" required placeholder="e.g. v26.4.1" /></div>
-            <div><label>Size</label><input type="text" id="postSize" required placeholder="e.g. 68 MB" /></div>
-          </div>
-          <label>Features Tag</label><input type="text" id="postFeatures" required placeholder="e.g. Pro Unlocked • No Watermark • Ad-Free" />
-          <label>About / Description</label><textarea id="postDescription" rows="3" required placeholder="Describe app features and instructions..."></textarea>
-          <label>APK Download URL</label><input type="url" id="postDownloadUrl" required placeholder="https://example.com/app.apk" />
-          <div class="media-upload-box">
-            <label>App Logo (Paste URL or Upload from Gallery)</label>
-            <div class="media-input-row">
-              <input type="text" id="postLogoUrl" required placeholder="https://... or upload from gallery" />
-              <label class="upload-pill"><i class="fa-solid fa-image"></i> Gallery<input type="file" accept="image/*" hidden onchange="handleGalleryUpload(event, 'postLogoUrl', 'logoPreviewImg')" /></label>
-              <img id="logoPreviewImg" class="mini-thumb hidden" alt="Logo Preview" />
-            </div>
-          </div>
-          <div class="media-upload-box">
-            <label>4 APK Screenshots (URL or Gallery Upload)</label>
-            <div class="screenshots-admin-grid">
-              <div class="media-input-row"><input type="text" id="postShot1" required placeholder="Screenshot 1 URL" /><label class="upload-pill"><i class="fa-solid fa-upload"></i><input type="file" accept="image/*" hidden onchange="handleGalleryUpload(event, 'postShot1')" /></label></div>
-              <div class="media-input-row"><input type="text" id="postShot2" required placeholder="Screenshot 2 URL" /><label class="upload-pill"><i class="fa-solid fa-upload"></i><input type="file" accept="image/*" hidden onchange="handleGalleryUpload(event, 'postShot2')" /></label></div>
-              <div class="media-input-row"><input type="text" id="postShot3" required placeholder="Screenshot 3 URL" /><label class="upload-pill"><i class="fa-solid fa-upload"></i><input type="file" accept="image/*" hidden onchange="handleGalleryUpload(event, 'postShot3')" /></label></div>
-              <div class="media-input-row"><input type="text" id="postShot4" required placeholder="Screenshot 4 URL" /><label class="upload-pill"><i class="fa-solid fa-upload"></i><input type="file" accept="image/*" hidden onchange="handleGalleryUpload(event, 'postShot4')" /></label></div>
-            </div>
-          </div>
-          <div class="form-actions-row">
-            <button type="submit" id="savePostBtn" class="gold-btn"><i class="fa-solid fa-floppy-disk"></i> Save APK Post</button>
-            <button type="button" class="outline-gold-btn" onclick="resetApkForm()">Clear / Cancel</button>
-          </div>
-        </form>
-        <h3>Existing APK Posts</h3>
-        <div id="adminPostsList" class="admin-posts-list"></div>
-      </div>
-
-      <div id="adminTab-ads" class="admin-tab-pane">
-        <form onsubmit="saveGlobalSettings(event)" class="clean-form admin-form-card">
-          <h3>Start.io Ads Live Control (Android APK)</h3>
-          <label>Start.io App ID</label><input type="text" id="adminStartIoId" required placeholder="211428665" />
-          <div class="toggle-grid">
-            <label class="check-card"><input type="checkbox" id="adminBannerToggle" checked /><span>Enable Start.io Banner Ads</span></label>
-            <label class="check-card"><input type="checkbox" id="adminRewardedToggle" checked /><span>Enable Rewarded Video Ads (Download Unlock)</span></label>
-          </div>
-          <label>Optional Website Ad Direct Link (For Browser/InfinityFree Visitors)</label>
-          <input type="url" id="adminWebAdDirectUrl" placeholder="https://your-adsterra-or-monetag-direct-link.com" />
-          <hr />
-          <h3>Home Update APK Notification Banner</h3>
-          <label>Update Title</label><input type="text" id="adminUpdateTitle" placeholder="New Update Available!" />
-          <label>Update Message</label><textarea id="adminUpdateMsg" rows="2" placeholder="Download latest store update..."></textarea>
-          <label>Update APK URL</label><input type="url" id="adminUpdateUrl" placeholder="https://example.com/update.apk" />
-          <hr />
-          <h3>Share APK, Admin Email & 3 Footer Social Links</h3>
-          <label>Share APK URL</label><input type="url" id="adminShareUrl" placeholder="https://example.com" />
-          <label>Share Message</label><input type="text" id="adminShareText" placeholder="Download Free Luxury APKs!" />
-          <label>Admin Contact Email (Mail to Admin)</label><input type="email" id="adminContactEmail" placeholder="admin@arzetappsstore.com" />
-          <div class="form-grid-3">
-            <div><label>Social 1 URL (Telegram)</label><input type="url" id="adminSocial1" placeholder="https://t.me/..." /></div>
-            <div><label>Social 2 URL (Instagram)</label><input type="url" id="adminSocial2" placeholder="https://instagram.com/..." /></div>
-            <div><label>Social 3 URL (YouTube)</label><input type="url" id="adminSocial3" placeholder="https://youtube.com/..." /></div>
-          </div>
-          <button type="submit" id="saveSettingsBtn" class="gold-btn full-w"><i class="fa-solid fa-cloud-arrow-up"></i> Save All Live Settings</button>
-        </form>
-      </div>
-
-      <div id="adminTab-chats" class="admin-tab-pane">
-        <div class="admin-chat-layout">
-          <div class="chat-threads-col"><h4>User Threads</h4><div id="adminChatThreadsList"></div></div>
-          <div class="chat-window-col">
-            <h4 id="adminActiveChatUser">Select a user thread</h4>
-            <div id="adminChatMessagesBox" class="chat-messages-box"></div>
-            <form onsubmit="sendAdminChatReply(event)" class="chat-input-bar">
-              <input type="text" id="adminReplyInput" placeholder="Reply to user..." required />
-              <button type="submit" class="gold-btn"><i class="fa-solid fa-reply"></i></button>
-            </form>
-          </div>
-        </div>
-      </div>
-
-      <div id="adminTab-feedbacks" class="admin-tab-pane">
-        <h3>User Feedbacks</h3>
-        <div id="adminFeedbackList" class="admin-feedback-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="toastBox" class="toast-box hidden"></div>
-
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
-  <script>
-    /* BASE64 LOCKED BRAND ("ARZET APPS STORE") */
-    const OWNER_BRAND_B64 = "QVJaRVQgQVBQUyBTVE9SRQ==";
-    const OWNER_BRAND_NAME = (function () { try { return atob(OWNER_BRAND_B64); } catch (e) { return "ARZET APPS STORE"; } })();
-
-    /* FIREBASE CONFIG */
-    const firebaseConfig = {
-      apiKey: "AIzaSyAt739q--tFm48QzAtA7kYiyY_-2VgklDs",
-      authDomain: "mr-arzet-apps-store.firebaseapp.com",
-      projectId: "mr-arzet-apps-store",
-      storageBucket: "mr-arzet-apps-store.firebasestorage.app",
-      messagingSenderId: "308296848567",
-      appId: "1:308296848567:web:56b367f0622dec88de6932",
-      measurementId: "G-F17EK2GV0L"
-    };
-
-    const DEFAULT_STARTIO_ID = "211428665";
-    const OWNER_LOGO_URL = "https://i.ibb.co/67ffG6VP/Picsart-26-10-17-10-12-54-117.png";
-
-    /* WATER DROP CLICK SOUND */
-    let audioCtx = null, lastSoundAt = 0;
-    function playWaterSound() {
-      try {
-        const nowMs = Date.now();
-        if (nowMs - lastSoundAt < 55) return;
-        lastSoundAt = nowMs;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        if (!audioCtx) audioCtx = new AC();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const t = audioCtx.currentTime;
-        const osc1 = audioCtx.createOscillator(), gain1 = audioCtx.createGain();
-        osc1.type = "sine";
-        osc1.frequency.setValueAtTime(380, t);
-        osc1.frequency.exponentialRampToValueAtTime(980, t + 0.065);
-        gain1.gain.setValueAtTime(0.001, t);
-        gain1.gain.linearRampToValueAtTime(0.22, t + 0.008);
-        gain1.gain.exponentialRampToValueAtTime(0.001, t + 0.085);
-        osc1.connect(gain1); gain1.connect(audioCtx.destination);
-        osc1.start(t); osc1.stop(t + 0.09);
-
-        const osc2 = audioCtx.createOscillator(), gain2 = audioCtx.createGain();
-        osc2.type = "sine";
-        osc2.frequency.setValueAtTime(720, t + 0.03);
-        osc2.frequency.exponentialRampToValueAtTime(1380, t + 0.085);
-        gain2.gain.setValueAtTime(0.001, t + 0.03);
-        gain2.gain.linearRampToValueAtTime(0.09, t + 0.038);
-        gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-        osc2.connect(gain2); gain2.connect(audioCtx.destination);
-        osc2.start(t + 0.03); osc2.stop(t + 0.11);
-      } catch (e) {}
-    }
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("button, a, .app-about-box, .brand-wrap, .cat-tab, .slider-dot")) playWaterSound();
-    }, true);
-
-    function hideStartupLoader() {
-      try {
-        const loader = document.getElementById("startupLoader");
-        if (!loader) return;
-        loader.classList.add("fade-out");
-        setTimeout(() => { loader.style.display = "none"; }, 550);
-      } catch (e) {}
-    }
-    setTimeout(hideStartupLoader, 1450);
-
-    const memoryStore = {};
-    const safeStorage = {
-      get(key) { try { return window.localStorage ? window.localStorage.getItem(key) : (memoryStore[key] || null); } catch (e) { return memoryStore[key] || null; } },
-      set(key, val) { memoryStore[key] = String(val); try { if (window.localStorage) window.localStorage.setItem(key, String(val)); } catch (e) {} }
-    };
-
-    function applyBase64BrandText() {
-      document.title = OWNER_BRAND_NAME;
-      document.querySelectorAll(".brand-b64").forEach((el) => { el.textContent = OWNER_BRAND_NAME; });
-      const fc = document.getElementById("footerCopyText"); if (fc) fc.textContent = `© ${OWNER_BRAND_NAME} — All Rights Reserved`;
-      const dm = document.getElementById("detailStoreMark"); if (dm) dm.textContent = `${OWNER_BRAND_NAME} Verified Build`;
-      const an = document.getElementById("adminAuthNote"); if (an) an.textContent = `${OWNER_BRAND_NAME} • Firebase Auth Verified Only`;
-      const ap = document.getElementById("adminPanelBrand"); if (ap) ap.textContent = `${OWNER_BRAND_NAME} — ADMIN`;
-    }
-
-    const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_FIREBASE"));
-    let db = null, auth = null;
-    if (isFirebaseConfigured && typeof firebase !== "undefined") {
-      try {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        if (typeof firebase.firestore === "function") db = firebase.firestore();
-        if (typeof firebase.auth === "function") auth = firebase.auth();
-      } catch (err) { console.warn("Firebase init skipped:", err); }
-    }
-
-    const state = {
-      apps: [], activeCategory: "All", searchQuery: "", selectedApp: null, rewardState: "idle", adminUser: null,
-      chatUserId: safeStorage.get("arzet_chat_uid") || ("user_" + Math.random().toString(36).slice(2, 10)),
-      chatUserName: safeStorage.get("arzet_chat_name") || "Guest User", activeAdminChatUid: null,
-      settings: {
-        startIoAppId: DEFAULT_STARTIO_ID, bannerEnabled: true, rewardedEnabled: true, webAdDirectUrl: "",
-        updateTitle: `${OWNER_BRAND_NAME} v2.0 Update`, updateMsg: "All APKs updated with Pure 24K Gold Performance!",
-        updateUrl: "https://arzetappsstore.com/update.apk", shareUrl: window.location.href,
-        shareText: `Download premium APKs on ${OWNER_BRAND_NAME}!`, adminEmail: "admin@arzetappsstore.com",
-        social1: "https://t.me/", social2: "https://instagram.com/", social3: "https://youtube.com/"
-      }
-    };
-    safeStorage.set("arzet_chat_uid", state.chatUserId);
-
-    const SAMPLE_APPS = [
-      { id: "sample_1", category: "Editing Apps", title: "PicsArt Gold VIP", version: "v26.4.1", size: "74 MB", features: "Gold Unlocked • No Watermark • AI Tools", description: "Full Gold subscription unlocked! Access premium filters, AI background remover, VIP fonts, stickers, and export in ultra HD without ads or watermarks.", downloadUrl: "https://example.com/picsart-gold.apk", logoUrl: OWNER_LOGO_URL, screenshots: ["https://picsum.photos/seed/arzet1/640/360", "https://picsum.photos/seed/arzet2/640/360", "https://picsum.photos/seed/arzet3/640/360", "https://picsum.photos/seed/arzet4/640/360"] },
-      { id: "sample_2", category: "Editing Apps", title: "CapCut Pro Max", version: "v12.8.0", size: "118 MB", features: "Pro Effects • 4K 60FPS • Auto Captions", description: "Create cinematic reels with all Pro transitions, velocity templates, AI color grading, and 4K 60FPS export completely unlocked.", downloadUrl: "https://example.com/capcut-pro.apk", logoUrl: "https://picsum.photos/seed/capcut/200/200", screenshots: ["https://picsum.photos/seed/cap1/640/360", "https://picsum.photos/seed/cap2/640/360", "https://picsum.photos/seed/cap3/640/360", "https://picsum.photos/seed/cap4/640/360"] },
-      { id: "sample_3", category: "Games", title: "Cyber Drift 3D", version: "v4.2.0", size: "185 MB", features: "Unlimited Gold • All Supercars • Offline", description: "Experience high-speed neon night racing with unlimited gold coins, all hypercars unlocked, and zero in-game ads.", downloadUrl: "https://example.com/cyber-drift.apk", logoUrl: "https://picsum.photos/seed/drift/200/200", screenshots: ["https://picsum.photos/seed/game1/640/360", "https://picsum.photos/seed/game2/640/360", "https://picsum.photos/seed/game3/640/360", "https://picsum.photos/seed/game4/640/360"] },
-      { id: "sample_4", category: "Tools", title: "Turbo Cleaner & Booster VIP", version: "v8.1.5", size: "24 MB", features: "Pro Boost • Zero Ads • Battery Saver", description: "Optimize storage, boost gaming FPS, and clean cache files safely with premium utilities unlocked.", downloadUrl: "https://example.com/turbo-cleaner.apk", logoUrl: "https://picsum.photos/seed/tool/200/200", screenshots: ["https://picsum.photos/seed/tl1/640/360", "https://picsum.photos/seed/tl2/640/360", "https://picsum.photos/seed/tl3/640/360", "https://picsum.photos/seed/tl4/640/360"] },
-      { id: "sample_5", category: "AI APK", title: "Nova AI Art & Chat Pro", version: "v5.0.2", size: "52 MB", features: "GPT Vision • AI Image Gen • Unlimited", description: "Generate ultra-sharp 3D artwork, write code, and chat with unlimited daily prompts unlocked inside one sleek AI APK.", downloadUrl: "https://example.com/nova-ai-pro.apk", logoUrl: "https://picsum.photos/seed/aiapp/200/200", screenshots: ["https://picsum.photos/seed/ai1/640/360", "https://picsum.photos/seed/ai2/640/360", "https://picsum.photos/seed/ai3/640/360", "https://picsum.photos/seed/ai4/640/360"] }
-    ];
-
-    function bootApp() {
-      try {
-        applyBase64BrandText();
-        /* APK MODE: hide HTML placeholder ads, real Start.io ads are native */
-        if (window.Android) document.body.classList.add("in-apk");
-        initParallaxHero();
-        const chatNameInput = document.getElementById("chatUserNameInput");
-        if (chatNameInput) chatNameInput.value = state.chatUserName;
-        state.apps = SAMPLE_APPS;
-        applyGlobalSettingsUI();
-        renderAppsFeed();
-        if (isFirebaseConfigured && db && auth) setupFirebaseListeners();
-      } catch (err) { console.error("Boot error:", err); }
-      finally { setTimeout(hideStartupLoader, 1450); }
-    }
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootApp);
-    else bootApp();
-
-    function initParallaxHero() {
-      const hero = document.querySelector(".hero-section"), bg = document.getElementById("floatingBg3d");
-      if (!hero || !bg) return;
-      hero.addEventListener("mousemove", (e) => {
-        const rect = hero.getBoundingClientRect();
-        bg.style.transform = `translate3d(${-((e.clientX - rect.left) / rect.width - 0.5) * 18}px, ${-((e.clientY - rect.top) / rect.height - 0.5) * 18}px, 0)`;
-      });
-    }
-
-    function setupFirebaseListeners() {
-      auth.onAuthStateChanged((user) => {
-        state.adminUser = user;
-        const btnText = document.getElementById("settingsAdminText"), adminEmailLabel = document.getElementById("adminLoggedEmail");
-        if (user) {
-          if (btnText) btnText.textContent = "Admin Dashboard (Unlocked)";
-          if (adminEmailLabel) adminEmailLabel.textContent = `Logged in as: ${user.email}`;
-        } else { if (btnText) btnText.textContent = "Admin Login"; }
-      });
-
-      db.collection("settings").doc("global").onSnapshot((doc) => {
-        if (doc.exists) state.settings = { ...state.settings, ...doc.data() };
-        applyGlobalSettingsUI();
-      });
-
-      db.collection("apps").orderBy("createdAt", "desc").onSnapshot((snap) => {
-        state.apps = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderAppsFeed(); renderAdminPostsList();
-      }, () => { state.apps = SAMPLE_APPS; renderAppsFeed(); });
-
-      db.collection("support_chats").doc(state.chatUserId).collection("messages").orderBy("createdAt", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("userChatMessages"); if (!box) return;
-        box.innerHTML = `<div class="chat-bubble admin">Welcome to ${escapeHtml(OWNER_BRAND_NAME)} Support! Send a message and Admin will reply here.</div>`;
-        snap.forEach((doc) => {
-          const m = doc.data(), div = document.createElement("div");
-          div.className = `chat-bubble ${m.sender === "admin" ? "admin" : "user"}`;
-          div.textContent = m.text; box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-
-    function applyGlobalSettingsUI() {
-      const s = state.settings, appId = s.startIoAppId || DEFAULT_STARTIO_ID;
-      document.querySelectorAll(".live-startio-id").forEach((el) => { el.textContent = appId; });
-
-      const bannerVisible = s.bannerEnabled !== false;
-      const bottomBanner = document.getElementById("bottomFixedBanner");
-      if (bottomBanner) bottomBanner.classList.toggle("hidden", !bannerVisible);
-      if (!window.Android) document.body.style.paddingBottom = bannerVisible ? "88px" : "24px";
-      document.querySelectorAll(".detail-banner-slot").forEach((el) => el.classList.toggle("hidden", !bannerVisible));
-
-      if (window.Android) {
-        if (typeof window.Android.initStartIo === "function") window.Android.initStartIo(appId);
-        if (typeof window.Android.setBannerVisible === "function") window.Android.setBannerVisible(bannerVisible);
-      }
-
-      const upTitle = document.getElementById("updateBannerTitle"), upMsg = document.getElementById("updateBannerMsg"), upBtn = document.getElementById("updateBannerBtn");
-      if (upTitle) upTitle.textContent = s.updateTitle || `${OWNER_BRAND_NAME} Update`;
-      if (upMsg) upMsg.textContent = s.updateMsg || "Latest APKs verified.";
-      if (upBtn) upBtn.href = s.updateUrl || "#";
-
-      const s1 = document.getElementById("socialLink1"), s2 = document.getElementById("socialLink2"), s3 = document.getElementById("socialLink3");
-      if (s1) s1.href = s.social1 || "#"; if (s2) s2.href = s.social2 || "#"; if (s3) s3.href = s.social3 || "#";
-
-      if (document.getElementById("adminStartIoId")) {
-        document.getElementById("adminStartIoId").value = appId;
-        document.getElementById("adminBannerToggle").checked = bannerVisible;
-        document.getElementById("adminRewardedToggle").checked = s.rewardedEnabled !== false;
-        document.getElementById("adminWebAdDirectUrl").value = s.webAdDirectUrl || "";
-        document.getElementById("adminUpdateTitle").value = s.updateTitle || "";
-        document.getElementById("adminUpdateMsg").value = s.updateMsg || "";
-        document.getElementById("adminUpdateUrl").value = s.updateUrl || "";
-        document.getElementById("adminShareUrl").value = s.shareUrl || "";
-        document.getElementById("adminShareText").value = s.shareText || "";
-        document.getElementById("adminContactEmail").value = s.adminEmail || "";
-        document.getElementById("adminSocial1").value = s.social1 || "";
-        document.getElementById("adminSocial2").value = s.social2 || "";
-        document.getElementById("adminSocial3").value = s.social3 || "";
-      }
-      renderAppsFeed();
-    }
-
-    function selectCategory(cat) {
-      state.activeCategory = cat;
-      document.querySelectorAll(".cat-tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.cat === cat));
-      renderAppsFeed();
-    }
-    function handleSearch() { state.searchQuery = document.getElementById("searchInput").value.trim().toLowerCase(); renderAppsFeed(); }
-
-    function renderAppsFeed() {
-      const grid = document.getElementById("appsFeedGrid"), empty = document.getElementById("emptyFeedState");
-      if (!grid) return;
-      const filtered = state.apps.filter((app) => {
-        const matchCat = state.activeCategory === "All" || app.category === state.activeCategory;
-        const matchQuery = !state.searchQuery || (app.title || "").toLowerCase().includes(state.searchQuery) || (app.description || "").toLowerCase().includes(state.searchQuery) || (app.category || "").toLowerCase().includes(state.searchQuery);
-        return matchCat && matchQuery;
-      });
-      grid.innerHTML = "";
-      if (filtered.length === 0) { if (empty) empty.classList.remove("hidden"); return; }
-      if (empty) empty.classList.add("hidden");
-
-      const bannerEnabled = state.settings.bannerEnabled !== false, startIoId = state.settings.startIoAppId || DEFAULT_STARTIO_ID;
-      filtered.forEach((app, index) => {
-        const card = document.createElement("article");
-        card.className = "app-card-3d";
-        card.innerHTML = `
-          <div>
-            <div class="app-card-top">
-              <div class="app-logo-3d"><img src="${escapeHtml(app.logoUrl || OWNER_LOGO_URL)}" alt="${escapeHtml(app.title)}" loading="lazy" /></div>
-              <div class="app-card-head-info">
-                <span class="app-card-cat">${escapeHtml(app.category || "APK")}</span>
-                <h3 class="app-card-title">${escapeHtml(app.title)}</h3>
-                <div class="app-card-meta">${escapeHtml(app.version || "v1.0")} • ${escapeHtml(app.size || "50 MB")}</div>
-              </div>
-            </div>
-            <div class="app-about-box" onclick="toggleAboutExpand(event, this)">
-              <div class="about-label"><span><i class="fa-solid fa-circle-info"></i> About</span><span class="expand-hint">Tap to expand</span></div>
-              <p class="about-desc-text">${escapeHtml(app.description || "")}</p>
-            </div>
-          </div>
-          <button class="card-download-btn" onclick="openAppDetail('${escapeHtml(app.id)}')"><i class="fa-solid fa-download"></i> Click here to download</button>`;
-        grid.appendChild(card);
-
-        if (bannerEnabled && (index + 1) % 3 === 0 && index !== filtered.length - 1) {
-          const adWrap = document.createElement("div");
-          adWrap.className = "inline-banner-grid-item";
-          adWrap.innerHTML = `<div class="inline-startio-banner" data-ad-slot="feed-inline"><span class="ad-tag">AD</span><span class="ad-label">Start.io Inline Banner Ad (Active in APK) • ID: <b class="live-startio-id">${escapeHtml(startIoId)}</b></span></div>`;
-          grid.appendChild(adWrap);
-        }
-      });
-    }
-
-    function toggleAboutExpand(event, box) {
-      event.stopPropagation();
-      box.classList.toggle("expanded");
-      const hint = box.querySelector(".expand-hint");
-      if (hint) hint.textContent = box.classList.contains("expanded") ? "Tap to collapse" : "Tap to expand";
-    }
-
-    function openAppDetail(appId) {
-      const app = state.apps.find((a) => a.id === appId); if (!app) return;
-      state.selectedApp = app; state.rewardState = "idle";
-      document.getElementById("detailLogo").src = app.logoUrl || OWNER_LOGO_URL;
-      document.getElementById("detailCategory").textContent = app.category || "APK";
-      document.getElementById("detailTitle").textContent = app.title || "";
-      document.getElementById("detailVersion").textContent = app.version || "v1.0";
-      document.getElementById("detailSize").textContent = app.size || "45 MB";
-      document.getElementById("detailMetaCat").textContent = app.category || "App";
-      document.getElementById("detailFeatures").textContent = app.features || "Unlocked";
-      document.getElementById("detailFullDesc").textContent = app.description || "";
-
-      const shots = (Array.isArray(app.screenshots) && app.screenshots.length > 0) ? app.screenshots.slice(0, 4) : ["https://picsum.photos/seed/s1/640/360", "https://picsum.photos/seed/s2/640/360", "https://picsum.photos/seed/s3/640/360", "https://picsum.photos/seed/s4/640/360"];
-      const track = document.getElementById("screenshotsTrack"), dots = document.getElementById("sliderDots");
-      track.innerHTML = ""; dots.innerHTML = "";
-      shots.forEach((url, idx) => {
-        const slide = document.createElement("div"); slide.className = "shot-slide-3d";
-        slide.innerHTML = `<img src="${escapeHtml(url)}" alt="Screenshot ${idx + 1}" />`;
-        track.appendChild(slide);
-        const dot = document.createElement("span"); dot.className = `slider-dot ${idx === 0 ? "active" : ""}`;
-        dot.onclick = () => { const el = track.children[idx]; if (el) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); };
-        dots.appendChild(dot);
-      });
-      track.scrollLeft = 0; updateDownloadButtonUI(); openModal("appDetailModal");
-    }
-
-    function slideScreenshots(dir) { const track = document.getElementById("screenshotsTrack"); if (track) track.scrollBy({ left: dir * track.clientWidth * 0.72, behavior: "smooth" }); }
-    function updateSliderDots() {
-      const track = document.getElementById("screenshotsTrack"), dots = document.querySelectorAll("#sliderDots .slider-dot");
-      if (!track || !dots.length) return;
-      const activeIdx = Math.min(dots.length - 1, Math.max(0, Math.round(track.scrollLeft / (track.scrollWidth / dots.length))));
-      dots.forEach((d, i) => d.classList.toggle("active", i === activeIdx));
-    }
-
-    function handleMainDownloadClick() {
-      const app = state.selectedApp; if (!app) return;
-      if (state.rewardState === "unlocked") { initiateApkDownload(app.downloadUrl); return; }
-      if (state.settings.rewardedEnabled === false) { state.rewardState = "unlocked"; updateDownloadButtonUI(); initiateApkDownload(app.downloadUrl); return; }
-      state.rewardState = "loading"; updateDownloadButtonUI();
-      if (window.Android && typeof window.Android.showRewardedAd === "function") {
-        window.Android.showRewardedAd();
-        /* FIX: if Java never calls back, stop the endless "Loading" state after 25s */
-        clearTimeout(window._rewardTimeout);
-        window._rewardTimeout = setTimeout(() => {
-          if (state.rewardState === "loading") window.onStartIoRewardFailed();
-        }, 25000);
-      } else {
-        if (state.settings.webAdDirectUrl) {
-          window.open(state.settings.webAdDirectUrl, "_blank", "noopener");
-        }
-        openBrowserRewardSimulator(app.title);
-      }
-    }
-
-    window.onStartIoRewardEarned = function () {
-      clearTimeout(window._rewardTimeout);
-      state.rewardState = "unlocked"; updateDownloadButtonUI(); showToast("Reward Earned! Download Unlocked.");
-      if (state.selectedApp && state.selectedApp.downloadUrl) initiateApkDownload(state.selectedApp.downloadUrl);
-    };
-    window.onStartIoRewardCancelled = function () { clearTimeout(window._rewardTimeout); state.rewardState = "failed"; updateDownloadButtonUI("Ad closed before completion. Watch full video & click Try Again."); };
-    window.onStartIoRewardFailed = function () { clearTimeout(window._rewardTimeout); state.rewardState = "failed"; updateDownloadButtonUI("Ad failed to load. Please click Try Again."); };
-
-    function updateDownloadButtonUI(customMsg) {
-      const btn = document.getElementById("mainRewardDownloadBtn"), msg = document.getElementById("rewardStatusMsg");
-      if (!btn || !msg) return;
-      btn.classList.remove("unlocked", "retry"); msg.classList.remove("error", "success");
-      if (state.rewardState === "loading") {
-        btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading Rewarded Video...`; msg.textContent = "Connecting to Start.io Rewarded Video...";
-      } else if (state.rewardState === "unlocked") {
-        btn.disabled = false; btn.classList.add("unlocked"); btn.innerHTML = `<i class="fa-solid fa-circle-check"></i> Download Unlocked`; msg.classList.add("success"); msg.textContent = "Reward verified! Your APK download is ready.";
-      } else if (state.rewardState === "failed") {
-        btn.disabled = false; btn.classList.add("retry"); btn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> Try Again`; msg.classList.add("error"); msg.textContent = customMsg || "Video ad not completed. Click Try Again to unlock.";
-      } else {
-        btn.disabled = false; const reqAd = state.settings.rewardedEnabled !== false;
-        btn.innerHTML = reqAd ? `<i class="fa-solid fa-play-circle"></i> Download APK (Watch Ad)` : `<i class="fa-solid fa-download"></i> Download APK`;
-        msg.textContent = reqAd ? "Watch full Start.io Rewarded Video Ad to unlock APK download." : "Direct download enabled.";
-      }
-    }
-
-    function initiateApkDownload(url) {
-      if (!url) return showToast("Download link missing.");
-      if (window.Android && typeof window.Android.openExternalUrl === "function") window.Android.openExternalUrl(url);
-      else window.open(url, "_blank", "noopener");
-    }
-
-    let simTimer = null;
-    function openBrowserRewardSimulator(title) {
-      clearInterval(simTimer); let seconds = 5;
-      document.getElementById("simAdTitle").textContent = `Unlocking: ${title}`;
-      document.getElementById("simCountdown").textContent = seconds;
-      document.getElementById("simProgressFill").style.width = "0%";
-      const completeBtn = document.getElementById("simCompleteBtn");
-      completeBtn.disabled = true; completeBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Wait <span id="simBtnSec">${seconds}</span>s...`;
-      openModal("rewardAdOverlay");
-      simTimer = setInterval(() => {
-        seconds--;
-        document.getElementById("simProgressFill").style.width = `${((5 - seconds) / 5) * 100}%`;
-        if (seconds > 0) {
-          document.getElementById("simCountdown").textContent = seconds;
-          const span = document.getElementById("simBtnSec"); if (span) span.textContent = seconds;
-        } else {
-          clearInterval(simTimer); document.getElementById("simCountdown").textContent = "0";
-          completeBtn.disabled = false; completeBtn.innerHTML = `<i class="fa-solid fa-check-double"></i> Claim Reward & Download`;
-        }
-      }, 1000);
-    }
-    function completeBrowserSimulatedAd() { clearInterval(simTimer); closeModal("rewardAdOverlay"); window.onStartIoRewardEarned(); }
-    function cancelBrowserSimulatedAd() { clearInterval(simTimer); closeModal("rewardAdOverlay"); window.onStartIoRewardCancelled(); }
-    function failBrowserSimulatedAd() { clearInterval(simTimer); closeModal("rewardAdOverlay"); window.onStartIoRewardFailed(); }
-
-    function shareStoreApp() {
-      const title = OWNER_BRAND_NAME, text = state.settings.shareText || `Download premium APKs on ${OWNER_BRAND_NAME}!`, url = state.settings.shareUrl || window.location.href;
-      if (window.Android && typeof window.Android.shareApp === "function") { window.Android.shareApp(title, text, url); return; }
-      if (navigator.share) navigator.share({ title, text, url }).catch(() => {});
-      else if (navigator.clipboard) { navigator.clipboard.writeText(`${text} ${url}`).catch(() => {}); showToast("Share link copied!"); }
-      else showToast(`${text} ${url}`);
-    }
-    function mailToAdmin() { window.location.href = `mailto:${state.settings.adminEmail || "admin@arzetappsstore.com"}?subject=${encodeURIComponent(OWNER_BRAND_NAME + " — Inquiry")}`; }
-    function handleUpdateBtnClick(e) {
-      const url = state.settings.updateUrl;
-      if (!url || url === "#") { e.preventDefault(); showToast("You are already on the latest version!"); }
-      else if (window.Android && typeof window.Android.openExternalUrl === "function") { e.preventDefault(); window.Android.openExternalUrl(url); }
-    }
-
-    async function submitFeedback(e) {
-      e.preventDefault();
-      const payload = { name: document.getElementById("fbName").value.trim(), rating: document.getElementById("fbRating").value, message: document.getElementById("fbMessage").value.trim(), createdAt: Date.now() };
-      try {
-        if (isFirebaseConfigured && db) await db.collection("feedbacks").add(payload);
-        e.target.reset(); closeModal("feedbackModal"); showToast("Thank you! Feedback sent to Admin.");
-      } catch (err) { showToast("Failed to send feedback: " + err.message); }
-    }
-
-    function saveChatUserName() { const val = document.getElementById("chatUserNameInput").value.trim() || "Guest User"; state.chatUserName = val; safeStorage.set("arzet_chat_name", val); }
-    async function sendUserChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById("userChatInput"), text = input.value.trim();
-      if (!text) return; saveChatUserName(); input.value = "";
-      if (!isFirebaseConfigured || !db) {
-        const box = document.getElementById("userChatMessages");
-        box.innerHTML += `<div class="chat-bubble user">${escapeHtml(text)}</div><div class="chat-bubble admin">Paste your firebaseConfig inside script for live Admin chat sync!</div>`;
-        box.scrollTop = box.scrollHeight; return;
-      }
-      const chatRef = db.collection("support_chats").doc(state.chatUserId);
-      await chatRef.set({ userName: state.chatUserName, lastMessage: text, updatedAt: Date.now() }, { merge: true });
-      await chatRef.collection("messages").add({ sender: "user", text, createdAt: Date.now() });
-    }
-
-    function handleSettingsAdminEntry() {
-      closeModal("settingsModal");
-      if (state.adminUser) openAdminPanel();
-      else { document.getElementById("adminLoginError").classList.add("hidden"); openModal("adminLoginModal"); }
-    }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("adminLoginError"); errEl.classList.add("hidden");
-      if (!isFirebaseConfigured || !auth) { errEl.textContent = "Please paste your firebaseConfig in the script and create an Admin user in Firebase Authentication."; errEl.classList.remove("hidden"); return; }
-      const email = document.getElementById("adminLoginEmail").value.trim(), pass = document.getElementById("adminLoginPassword").value, btn = document.getElementById("adminLoginSubmitBtn");
-      btn.disabled = true;
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-        closeModal("adminLoginModal"); e.target.reset(); openAdminPanel(); showToast(`Welcome Admin — ${OWNER_BRAND_NAME} Unlocked!`);
-      } catch (err) { errEl.textContent = "Invalid Admin Credentials: " + err.message; errEl.classList.remove("hidden"); }
-      finally { btn.disabled = false; }
-    }
-
-    async function handleAdminLogout() { if (auth) await auth.signOut(); closeModal("adminPanelModal"); showToast("Admin Logged Out"); }
-    function openAdminPanel() { applyGlobalSettingsUI(); renderAdminPostsList(); loadAdminChatsList(); loadAdminFeedbacks(); openModal("adminPanelModal"); }
-    function switchAdminTab(tabName, btn) {
-      document.querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.remove("active"));
-      btn.classList.add("active"); document.getElementById(`adminTab-${tabName}`).classList.add("active");
-    }
-
-    function handleGalleryUpload(event, targetInputId, previewImgId) {
-      const file = event.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas"), maxDim = targetInputId === "postLogoUrl" ? 300 : 620;
-          let { width, height } = img;
-          if (width > maxDim) { height = Math.round((height * maxDim) / width); width = maxDim; }
-          canvas.width = width; canvas.height = height; canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.7);
-          document.getElementById(targetInputId).value = compressed;
-          if (previewImgId) { const preview = document.getElementById(previewImgId); if (preview) { preview.src = compressed; preview.classList.remove("hidden"); } }
-          showToast("Image uploaded & compressed from Gallery!");
-        };
-        img.onerror = () => showToast("Invalid image file."); img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    async function saveApkPost(e) {
-      e.preventDefault();
-      if (!isFirebaseConfigured || !db || !state.adminUser) return showToast("Firebase Auth required to save posts.");
-      const saveBtn = document.getElementById("savePostBtn"); saveBtn.disabled = true;
-      const editId = document.getElementById("editPostId").value;
-      const payload = {
-        category: document.getElementById("postCategory").value, title: document.getElementById("postTitle").value.trim(),
-        version: document.getElementById("postVersion").value.trim(), size: document.getElementById("postSize").value.trim(),
-        features: document.getElementById("postFeatures").value.trim(), description: document.getElementById("postDescription").value.trim(),
-        downloadUrl: document.getElementById("postDownloadUrl").value.trim(), logoUrl: document.getElementById("postLogoUrl").value.trim(),
-        screenshots: [document.getElementById("postShot1").value.trim(), document.getElementById("postShot2").value.trim(), document.getElementById("postShot3").value.trim(), document.getElementById("postShot4").value.trim()],
-        updatedAt: Date.now()
-      };
-      try {
-        if (editId) { await db.collection("apps").doc(editId).update(payload); showToast("APK Post Updated!"); }
-        else { payload.createdAt = Date.now(); await db.collection("apps").add(payload); showToast("New APK Post Published!"); }
-        resetApkForm();
-      } catch (err) { showToast("Save Error: " + err.message); }
-      finally { saveBtn.disabled = false; }
-    }
-
-    function editApkPost(id) {
-      const app = state.apps.find((a) => a.id === id); if (!app) return;
-      document.getElementById("apkFormHeading").textContent = "Edit APK Post";
-      document.getElementById("editPostId").value = app.id;
-      document.getElementById("postCategory").value = app.category; document.getElementById("postTitle").value = app.title;
-      document.getElementById("postVersion").value = app.version; document.getElementById("postSize").value = app.size;
-      document.getElementById("postFeatures").value = app.features; document.getElementById("postDescription").value = app.description;
-      document.getElementById("postDownloadUrl").value = app.downloadUrl; document.getElementById("postLogoUrl").value = app.logoUrl;
-      const logoPreview = document.getElementById("logoPreviewImg");
-      if (app.logoUrl && logoPreview) { logoPreview.src = app.logoUrl; logoPreview.classList.remove("hidden"); }
-      const shots = app.screenshots || [];
-      document.getElementById("postShot1").value = shots[0] || ""; document.getElementById("postShot2").value = shots[1] || "";
-      document.getElementById("postShot3").value = shots[2] || ""; document.getElementById("postShot4").value = shots[3] || "";
-      const panelCard = document.querySelector(".admin-dashboard-card");
-      if (panelCard) panelCard.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function deleteApkPost(id) {
-      if (!isFirebaseConfigured || !db || !state.adminUser) return;
-      if (!confirm("Delete this APK post permanently?")) return;
-      try { await db.collection("apps").doc(id).delete(); showToast("APK Post Deleted"); }
-      catch (err) { showToast("Delete Error: " + err.message); }
-    }
-
-    function resetApkForm() {
-      document.getElementById("apkFormHeading").textContent = "Add New APK Post";
-      document.getElementById("editPostId").value = ""; document.getElementById("apkPostForm").reset();
-      document.getElementById("logoPreviewImg").classList.add("hidden");
-    }
-
-    function renderAdminPostsList() {
-      const list = document.getElementById("adminPostsList"); if (!list) return; list.innerHTML = "";
-      if (state.apps.length === 0) { list.innerHTML = `<p style="color:var(--text-muted);font-size:0.85rem;">No APK posts published yet.</p>`; return; }
-      state.apps.forEach((app) => {
-        const row = document.createElement("div"); row.className = "admin-item-row";
-        const left = document.createElement("div"); left.className = "admin-item-left";
-        left.innerHTML = `<img src="${escapeHtml(app.logoUrl || OWNER_LOGO_URL)}" alt="" /><div><strong>${escapeHtml(app.title)}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${escapeHtml(app.category)} • ${escapeHtml(app.version)}</div></div>`;
-        const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:6px;";
-        const editBtn = document.createElement("button"); editBtn.className = "outline-gold-btn"; editBtn.textContent = "Edit"; editBtn.onclick = () => editApkPost(app.id);
-        const delBtn = document.createElement("button"); delBtn.className = "danger-outline-btn"; delBtn.textContent = "Delete"; delBtn.onclick = () => deleteApkPost(app.id);
-        btns.appendChild(editBtn); btns.appendChild(delBtn); row.appendChild(left); row.appendChild(btns); list.appendChild(row);
-      });
-    }
-
-    async function saveGlobalSettings(e) {
-      e.preventDefault();
-      if (!isFirebaseConfigured || !db || !state.adminUser) return showToast("Firebase Auth required to update settings.");
-      const btn = document.getElementById("saveSettingsBtn"); btn.disabled = true;
-      const newSettings = {
-        startIoAppId: document.getElementById("adminStartIoId").value.trim() || DEFAULT_STARTIO_ID,
-        bannerEnabled: document.getElementById("adminBannerToggle").checked,
-        rewardedEnabled: document.getElementById("adminRewardedToggle").checked,
-        webAdDirectUrl: document.getElementById("adminWebAdDirectUrl").value.trim(),
-        updateTitle: document.getElementById("adminUpdateTitle").value.trim(),
-        updateMsg: document.getElementById("adminUpdateMsg").value.trim(),
-        updateUrl: document.getElementById("adminUpdateUrl").value.trim(),
-        shareUrl: document.getElementById("adminShareUrl").value.trim(),
-        shareText: document.getElementById("adminShareText").value.trim(),
-        adminEmail: document.getElementById("adminContactEmail").value.trim(),
-        social1: document.getElementById("adminSocial1").value.trim(),
-        social2: document.getElementById("adminSocial2").value.trim(),
-        social3: document.getElementById("adminSocial3").value.trim(),
-        updatedAt: Date.now()
-      };
-      try {
-        await db.collection("settings").doc("global").set(newSettings, { merge: true });
-        state.settings = { ...state.settings, ...newSettings }; applyGlobalSettingsUI();
-        showToast("Live Store & Start.io Settings Saved!");
-      } catch (err) { showToast("Settings Error: " + err.message); }
-      finally { btn.disabled = false; }
-    }
-
-    let adminThreadsUnsub = null, adminMessagesUnsub = null, adminFeedbacksUnsub = null;
-    function loadAdminChatsList() {
-      if (!isFirebaseConfigured || !db || !state.adminUser) return;
-      if (adminThreadsUnsub) adminThreadsUnsub();
-      adminThreadsUnsub = db.collection("support_chats").orderBy("updatedAt", "desc").onSnapshot((snap) => {
-        const container = document.getElementById("adminChatThreadsList"); container.innerHTML = "";
-        if (snap.empty) { container.innerHTML = `<p style="font-size:0.8rem;color:var(--text-muted);">No user chats yet.</p>`; return; }
-        snap.forEach((doc) => {
-          const data = doc.data(), btn = document.createElement("button");
-          btn.className = `chat-thread-btn ${state.activeAdminChatUid === doc.id ? "active" : ""}`;
-          btn.innerHTML = `<strong>${escapeHtml(data.userName || "User")}</strong><br><small>${escapeHtml(data.lastMessage || "")}</small>`;
-          btn.onclick = () => selectAdminChatThread(doc.id, data.userName || "User");
-          container.appendChild(btn);
-        });
-      });
-    }
-
-    function selectAdminChatThread(uid, userName) {
-      state.activeAdminChatUid = uid;
-      document.getElementById("adminActiveChatUser").textContent = `Chatting with: ${userName}`;
-      loadAdminChatsList();
-      if (adminMessagesUnsub) adminMessagesUnsub();
-      adminMessagesUnsub = db.collection("support_chats").doc(uid).collection("messages").orderBy("createdAt", "asc").onSnapshot((snap) => {
-        const box = document.getElementById("adminChatMessagesBox"); box.innerHTML = "";
-        snap.forEach((doc) => {
-          const m = doc.data(), div = document.createElement("div");
-          div.className = `chat-bubble ${m.sender === "admin" ? "user" : "admin"}`;
-          div.textContent = m.text; box.appendChild(div);
-        });
-        box.scrollTop = box.scrollHeight;
-      });
-    }
-
-    async function sendAdminChatReply(e) {
-      e.preventDefault();
-      if (!state.activeAdminChatUid || !db) return showToast("Select a user thread first.");
-      const input = document.getElementById("adminReplyInput"), text = input.value.trim();
-      if (!text) return; input.value = "";
-      const ref = db.collection("support_chats").doc(state.activeAdminChatUid);
-      await ref.collection("messages").add({ sender: "admin", text, createdAt: Date.now() });
-      await ref.update({ lastMessage: "Admin: " + text, updatedAt: Date.now() });
-    }
-
-    function loadAdminFeedbacks() {
-      if (!isFirebaseConfigured || !db || !state.adminUser) return;
-      if (adminFeedbacksUnsub) adminFeedbacksUnsub();
-      adminFeedbacksUnsub = db.collection("feedbacks").orderBy("createdAt", "desc").limit(40).onSnapshot((snap) => {
-        const list = document.getElementById("adminFeedbackList"); list.innerHTML = "";
-        if (snap.empty) { list.innerHTML = `<p style="font-size:0.84rem;color:var(--text-muted);">No feedbacks submitted yet.</p>`; return; }
-        snap.forEach((doc) => {
-          const f = doc.data(), row = document.createElement("div"); row.className = "admin-item-row";
-          row.innerHTML = `<div><strong>${escapeHtml(f.name)} (${escapeHtml(f.rating)}★)</strong><p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-muted);">${escapeHtml(f.message)}</p></div><button class="danger-outline-btn" onclick="deleteFeedback('${doc.id}')">Delete</button>`;
-          list.appendChild(row);
-        });
-      });
-    }
-    async function deleteFeedback(id) { if (db && state.adminUser) { await db.collection("feedbacks").doc(id).delete(); showToast("Feedback deleted"); } }
-
-    function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
-    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
-    function openSettingsModal() { openModal("settingsModal"); }
-    function openFeedbackModal() { openModal("feedbackModal"); }
-    function openSupportModal() { openModal("supportModal"); }
-    function scrollToTopSmooth() { window.scrollTo({ top: 0, behavior: "smooth" }); }
-
-    let toastTimeout = null;
-    function showToast(msg) {
-      const el = document.getElementById("toastBox"); if (!el) return;
-      el.textContent = msg; el.classList.remove("hidden");
-      clearTimeout(toastTimeout); toastTimeout = setTimeout(() => el.classList.add("hidden"), 3000);
-    }
-    function escapeHtml(str) {
-      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-    }
-  </script>
-</body>
-</html>
+name: Build ARZET APPS STORE APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Auto-Create Android Project & Connect Start.io SDK
+        run: |
+          mkdir -p app/src/main/java/com/arzet/appsstore app/src/main/res/layout app/src/main/res/drawable app/src/main/assets
+
+          if [ -f "index.html" ]; then
+            cp index.html app/src/main/assets/index.html
+          elif [ -f "Index.html" ]; then
+            cp Index.html app/src/main/assets/index.html
+          elif [ ! -f "app/src/main/assets/index.html" ]; then
+            echo "ERROR: Please upload index.html to the repository!"
+            exit 1
+          fi
+
+          if [ -f "icon.png" ]; then
+            cp icon.png app/src/main/res/drawable/icon.png
+          elif [ -f "Icon.png" ]; then
+            cp Icon.png app/src/main/res/drawable/icon.png
+          elif [ ! -f "app/src/main/res/drawable/icon.png" ]; then
+            curl -sfL "https://i.ibb.co/67ffG6VP/Picsart-26-10-17-10-12-54-117.png" -o app/src/main/res/drawable/icon.png || {
+              echo "ERROR: Failed to download icon.png. Please upload icon.png to the repository!"
+              exit 1
+            }
+          fi
+
+          convert app/src/main/res/drawable/icon.png app/src/main/res/drawable/icon_true.png 2>/dev/null && mv app/src/main/res/drawable/icon_true.png app/src/main/res/drawable/icon.png || true
+
+          cat <<'EOF' > settings.gradle.kts
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "ARZET APPS STORE"
+          include(":app")
+          EOF
+
+          cat <<'EOF' > build.gradle.kts
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+
+          cat <<'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          android.nonTransitiveRClass=true
+          EOF
+
+          cat <<'EOF' > app/build.gradle.kts
+          plugins {
+              id("com.android.application")
+              id("org.jetbrains.kotlin.android")
+          }
+          android {
+              namespace = "com.arzet.appsstore"
+              compileSdk = 34
+              defaultConfig {
+                  applicationId = "com.arzet.appsstore"
+                  minSdk = 24
+                  targetSdk = 34
+                  versionCode = 1
+                  versionName = "1.0"
+              }
+              buildTypes {
+                  release {
+                      isMinifyEnabled = false
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+          dependencies {
+              implementation("androidx.core:core-ktx:1.13.1")
+              implementation("androidx.appcompat:appcompat:1.7.0")
+              implementation("androidx.activity:activity-ktx:1.9.3")
+              implementation("com.startapp:inapp-sdk:5.3.1")
+          }
+          EOF
+
+          cat <<'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
+              <application
+                  android:allowBackup="true"
+                  android:icon="@drawable/icon"
+                  android:roundIcon="@drawable/icon"
+                  android:label="ARZET APPS STORE"
+                  android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+                  android:usesCleartextTraffic="true">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:background="#080602">
+              <WebView
+                  android:id="@+id/webView"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1" />
+              <com.startapp.sdk.ads.banner.Banner
+                  android:id="@+id/startAppBanner"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_gravity="center_horizontal" />
+          </LinearLayout>
+          EOF
+
+          cat <<'EOF' > app/src/main/java/com/arzet/appsstore/MainActivity.kt
+          package com.arzet.appsstore
+
+          import android.annotation.SuppressLint
+          import android.content.Intent
+          import android.net.Uri
+          import android.os.Bundle
+          import android.view.View
+          import android.webkit.*
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import com.startapp.sdk.ads.banner.Banner
+          import com.startapp.sdk.ads.banner.BannerListener
+          import com.startapp.sdk.adsbase.Ad
+          import com.startapp.sdk.adsbase.StartAppAd
+          import com.startapp.sdk.adsbase.StartAppSDK
+          import com.startapp.sdk.adsbase.adlisteners.AdDisplayListener
+          import com.startapp.sdk.adsbase.adlisteners.AdEventListener
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var webView: WebView
+              private lateinit var startAppBanner: Banner
+              private var rewardedAd: StartAppAd? = null
+              private var currentStartIoId = "211428665"
+              private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+
+              // Testing ke liye true rakhein; Public release se pehle false kar dein
+              private val enableTestAds = true
+
+              private val fileChooserLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { result ->
+                  val data = result.data
+                  val uris = if (result.resultCode == RESULT_OK && data?.data != null) {
+                      arrayOf(data.data!!)
+                  } else null
+                  fileUploadCallback?.onReceiveValue(uris)
+                  fileUploadCallback = null
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  StartAppSDK.setTestAdsEnabled(enableTestAds)
+                  StartAppSDK.initParams(this, currentStartIoId)
+                      .setReturnAdsEnabled(false)
+                      .setCallback {
+                          runOnUiThread {
+                              startAppBanner.loadAd()
+                              preloadRewardedAd()
+                          }
+                      }
+                      .init()
+                  StartAppAd.disableSplash()
+
+                  setContentView(R.layout.activity_main)
+                  webView = findViewById(R.id.webView)
+                  startAppBanner = findViewById(R.id.startAppBanner)
+
+                  startAppBanner.setBannerListener(object : BannerListener {
+                      override fun onReceiveAd(view: View) {
+                          startAppBanner.visibility = View.VISIBLE
+                          startAppBanner.showBanner()
+                      }
+                      override fun onFailedToReceiveAd(view: View) {
+                          if (enableTestAds) {
+                              Toast.makeText(this@MainActivity, "Banner No Fill", Toast.LENGTH_SHORT).show()
+                          }
+                      }
+                      override fun onImpression(view: View) {}
+                      override fun onClick(view: View) {}
+                  })
+
+                  setupWebView()
+                  webView.loadUrl("file:///android_asset/index.html")
+              }
+
+              @SuppressLint("SetJavaScriptEnabled")
+              private fun setupWebView() {
+                  webView.settings.apply {
+                      javaScriptEnabled = true
+                      domStorageEnabled = true
+                      allowFileAccess = true
+                      allowContentAccess = true
+                      mediaPlaybackRequiresUserGesture = false
+                  }
+                  webView.addJavascriptInterface(WebAppBridge(), "Android")
+                  webView.webViewClient = object : WebViewClient() {
+                      override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                          val url = request?.url?.toString() ?: return false
+                          if (url.startsWith("mailto:") || url.endsWith(".apk")) {
+                              startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                              return true
+                          }
+                          return false
+                      }
+                  }
+                  webView.webChromeClient = object : WebChromeClient() {
+                      override fun onShowFileChooser(
+                          webView: WebView?,
+                          filePathCallback: ValueCallback<Array<Uri>>?,
+                          fileChooserParams: FileChooserParams?
+                      ): Boolean {
+                          fileUploadCallback?.onReceiveValue(null)
+                          fileUploadCallback = filePathCallback
+                          val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                              addCategory(Intent.CATEGORY_OPENABLE)
+                              type = "image/*"
+                          }
+                          fileChooserLauncher.launch(Intent.createChooser(intent, "Select Image"))
+                          return true
+                      }
+                  }
+              }
+
+              private fun preloadRewardedAd() {
+                  val ad = StartAppAd(this)
+                  ad.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, object : AdEventListener {
+                      override fun onReceiveAd(receivedAd: Ad) {
+                          rewardedAd = ad
+                      }
+                      override fun onFailedToReceiveAd(failedAd: Ad?) {}
+                  })
+              }
+
+              private fun showFallbackInterstitial() {
+                  val interstitial = StartAppAd(this)
+                  interstitial.loadAd(StartAppAd.AdMode.AUTOMATIC, object : AdEventListener {
+                      override fun onReceiveAd(receivedAd: Ad) {
+                          val shown = interstitial.showAd(object : AdDisplayListener {
+                              override fun adHidden(ad: Ad) {
+                                  evalJs("window.onStartIoRewardEarned && window.onStartIoRewardEarned();")
+                                  preloadRewardedAd()
+                              }
+                              override fun adDisplayed(ad: Ad) {}
+                              override fun adClicked(ad: Ad) {}
+                              override fun adNotDisplayed(ad: Ad) {
+                                  evalJs("window.onStartIoRewardFailed && window.onStartIoRewardFailed();")
+                                  preloadRewardedAd()
+                              }
+                          })
+                          if (!shown) {
+                              evalJs("window.onStartIoRewardFailed && window.onStartIoRewardFailed();")
+                          }
+                      }
+                      override fun onFailedToReceiveAd(failedAd: Ad?) {
+                          if (enableTestAds) {
+                              Toast.makeText(
+                                  this@MainActivity,
+                                  "Ad Error: ${failedAd?.errorMessage ?: "No Fill / Check App ID"}",
+                                  Toast.LENGTH_LONG
+                              ).show()
+                          }
+                          evalJs("window.onStartIoRewardFailed && window.onStartIoRewardFailed();")
+                      }
+                  })
+              }
+
+              private fun evalJs(script: String) {
+                  runOnUiThread { webView.evaluateJavascript(script, null) }
+              }
+
+              inner class WebAppBridge {
+                  @JavascriptInterface
+                  fun initStartIo(appId: String) {
+                      if (appId.isNotBlank() && appId != currentStartIoId) {
+                          currentStartIoId = appId
+                          runOnUiThread {
+                              StartAppSDK.setTestAdsEnabled(enableTestAds)
+                              StartAppSDK.initParams(this@MainActivity, currentStartIoId)
+                                  .setReturnAdsEnabled(false)
+                                  .setCallback {
+                                      runOnUiThread {
+                                          startAppBanner.loadAd()
+                                          preloadRewardedAd()
+                                      }
+                                  }
+                                  .init()
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun setBannerVisible(visible: Boolean) {
+                      runOnUiThread {
+                          startAppBanner.visibility = if (visible) View.VISIBLE else View.GONE
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun showRewardedAd() {
+                      runOnUiThread {
+                          val preloaded = rewardedAd
+                          if (preloaded != null) {
+                              var rewardEarned = false
+                              preloaded.setVideoListener { rewardEarned = true }
+                              val shown = preloaded.showAd(object : AdDisplayListener {
+                                  override fun adHidden(ad: Ad) {
+                                      if (rewardEarned) evalJs("window.onStartIoRewardEarned && window.onStartIoRewardEarned();")
+                                      else evalJs("window.onStartIoRewardCancelled && window.onStartIoRewardCancelled();")
+                                      rewardedAd = null
+                                      preloadRewardedAd()
+                                  }
+                                  override fun adDisplayed(ad: Ad) {}
+                                  override fun adClicked(ad: Ad) {}
+                                  override fun adNotDisplayed(ad: Ad) {
+                                      rewardedAd = null
+                                      showFallbackInterstitial()
+                                  }
+                              })
+                              if (shown) return@runOnUiThread
+                          }
+
+                          val freshVideo = StartAppAd(this@MainActivity)
+                          freshVideo.loadAd(StartAppAd.AdMode.REWARDED_VIDEO, object : AdEventListener {
+                              override fun onReceiveAd(receivedAd: Ad) {
+                                  var rewardEarned = false
+                                  freshVideo.setVideoListener { rewardEarned = true }
+                                  val shown = freshVideo.showAd(object : AdDisplayListener {
+                                      override fun adHidden(ad: Ad) {
+                                          if (rewardEarned) evalJs("window.onStartIoRewardEarned && window.onStartIoRewardEarned();")
+                                          else evalJs("window.onStartIoRewardCancelled && window.onStartIoRewardCancelled();")
+                                          preloadRewardedAd()
+                                      }
+                                      override fun adDisplayed(ad: Ad) {}
+                                      override fun adClicked(ad: Ad) {}
+                                      override fun adNotDisplayed(ad: Ad) {
+                                          showFallbackInterstitial()
+                                      }
+                                  })
+                                  if (!shown) showFallbackInterstitial()
+                              }
+                              override fun onFailedToReceiveAd(failedAd: Ad?) {
+                                  showFallbackInterstitial()
+                              }
+                          })
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun openExternalUrl(url: String) {
+                      runOnUiThread { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                  }
+
+                  @JavascriptInterface
+                  fun shareApp(title: String, text: String, url: String) {
+                      runOnUiThread {
+                          val intent = Intent(Intent.ACTION_SEND).apply {
+                              type = "text/plain"
+                              putExtra(Intent.EXTRA_SUBJECT, title)
+                              putExtra(Intent.EXTRA_TEXT, "$text\n$url")
+                          }
+                          startActivity(Intent.createChooser(intent, "Share ARZET APPS STORE"))
+                      }
+                  }
+              }
+
+              @Deprecated("Deprecated in Java")
+              override fun onBackPressed() {
+                  if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+              }
+          }
+          EOF
+
+      - name: Accept Android SDK Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK & Bundle
+        run: gradle assembleDebug bundleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ARZET-APPS-STORE-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload AAB Bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: ARZET-APPS-STORE-BUNDLE
+          path: app/build/outputs/bundle/debug/app-debug.aab
