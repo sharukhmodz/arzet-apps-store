@@ -12,9 +12,9 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v7
 
-      - name: Auto-Create Android Project, Obfuscate JS & Connect Start.io SDK
+      - name: Auto-Create Android Project, 4D Splash, Optimize & Obfuscate
         run: |
-          mkdir -p app/src/main/java/com/arzet/appsstore app/src/main/res/layout app/src/main/res/drawable app/src/main/assets
+          mkdir -p app/src/main/java/com/arzet/appsstore app/src/main/res/layout app/src/main/res/drawable app/src/main/res/values app/src/main/assets
 
           if [ -f "index.html" ]; then
             cp index.html app/src/main/assets/index.html
@@ -25,6 +25,7 @@ jobs:
             exit 1
           fi
 
+          # Remove laggy WebView blur, skip duplicate HTML loader (native 4D splash handles it) & fast JS obfuscation
           mkdir -p /tmp/obf
           npm --prefix /tmp/obf install --no-save javascript-obfuscator >/dev/null 2>&1
           node - <<'NODE_EOF'
@@ -32,6 +33,8 @@ jobs:
           const JavaScriptObfuscator = require('/tmp/obf/node_modules/javascript-obfuscator');
           const file = 'app/src/main/assets/index.html';
           let html = fs.readFileSync(file, 'utf8');
+          html = html.replace(/(?:-webkit-)?backdrop-filter\s*:[^;]+;/gi, '');
+          html = html.replace(/<\/head>/i, '<style>#startupLoader{display:none!important;}</style></head>');
           html = html.replace(/<script(?![^>]*\bsrc\b)[^>]*>([\s\S]*?)<\/script>/gi, (match, code) => {
             if (!code || !code.trim()) return match;
             const obf = JavaScriptObfuscator.obfuscate(code, {
@@ -43,11 +46,9 @@ jobs:
               rotateStringArray: true,
               selfDefending: false,
               shuffleStringArray: true,
-              splitStrings: true,
-              splitStringsChunkLength: 10,
+              splitStrings: false,
               stringArray: true,
-              stringArrayEncoding: ['base64'],
-              stringArrayThreshold: 0.75,
+              stringArrayThreshold: 0.4,
               transformObjectKeys: false
             }).getObfuscatedCode().replace(/<\/script>/gi, '<\\/script>');
             return `<script>${obf}</script>`;
@@ -102,13 +103,17 @@ jobs:
 
           cat <<'EOF' > app/proguard-rules.pro
           -keepattributes JavascriptInterface
-          -keepattributes *Annotation*
+          -keepattributes Exceptions, InnerClasses, Signature, Deprecated, SourceFile, LineNumberTable, *Annotation*, EnclosingMethod
           -keepclassmembers class * {
               @android.webkit.JavascriptInterface <methods>;
           }
           -keep class com.arzet.appsstore.MainActivity$WebAppBridge { *; }
           -keep class com.startapp.** { *; }
+          -keep class com.truenet.** { *; }
+          -dontwarn android.webkit.JavascriptInterface
           -dontwarn com.startapp.**
+          -dontwarn com.truenet.**
+          -dontwarn org.jetbrains.annotations.**
           EOF
 
           cat <<'EOF' > app/build.gradle.kts
@@ -129,7 +134,7 @@ jobs:
               buildTypes {
                   debug {
                       isMinifyEnabled = true
-                      isShrinkResources = true
+                      isShrinkResources = false
                       proguardFiles(
                           getDefaultProguardFile("proguard-android-optimize.txt"),
                           "proguard-rules.pro"
@@ -137,7 +142,7 @@ jobs:
                   }
                   release {
                       isMinifyEnabled = true
-                      isShrinkResources = true
+                      isShrinkResources = false
                       proguardFiles(
                           getDefaultProguardFile("proguard-android-optimize.txt"),
                           "proguard-rules.pro"
@@ -160,6 +165,92 @@ jobs:
           }
           EOF
 
+          cat <<'EOF' > app/src/main/res/values/styles.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.ArzetSplash" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="android:windowBackground">#080602</item>
+                  <item name="android:statusBarColor">#080602</item>
+                  <item name="android:navigationBarColor">#080602</item>
+              </style>
+          </resources>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_ring_outer.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="ring"
+              android:innerRadiusRatio="2.4"
+              android:thickness="3dp"
+              android:useLevel="false">
+              <gradient
+                  android:type="sweep"
+                  android:startColor="#00FFD700"
+                  android:centerColor="#FFFFD700"
+                  android:endColor="#FFFFF4B8" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_ring_inner.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="ring"
+              android:innerRadiusRatio="2.6"
+              android:thickness="2.5dp"
+              android:useLevel="false">
+              <gradient
+                  android:type="sweep"
+                  android:startColor="#FFFFF4B8"
+                  android:centerColor="#00D4AF37"
+                  android:endColor="#FFD4AF37" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_glow.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="oval">
+              <gradient
+                  android:type="radial"
+                  android:gradientRadius="75dp"
+                  android:startColor="#66FFD700"
+                  android:centerColor="#22D4AF37"
+                  android:endColor="#00080602" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_logo_frame.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <corners android:radius="22dp" />
+              <solid android:color="#1A1305" />
+              <stroke android:width="2dp" android:color="#FFD700" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_bar_bg.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <corners android:radius="99dp" />
+              <solid android:color="#33FFD700" />
+          </shape>
+          EOF
+
+          cat <<'EOF' > app/src/main/res/drawable/gold_bar_fill.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <corners android:radius="99dp" />
+              <gradient
+                  android:angle="0"
+                  android:startColor="#FFD700"
+                  android:centerColor="#FFF8D6"
+                  android:endColor="#D4AF37" />
+          </shape>
+          EOF
+
           cat <<'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -180,14 +271,16 @@ jobs:
               </queries>
               <application
                   android:allowBackup="true"
+                  android:hardwareAccelerated="true"
                   android:icon="@drawable/icon"
                   android:roundIcon="@drawable/icon"
                   android:label="ARZET APPS STORE"
-                  android:theme="@style/Theme.AppCompat.DayNight.NoActionBar"
+                  android:theme="@style/Theme.ArzetSplash"
                   android:usesCleartextTraffic="true">
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:hardwareAccelerated="true"
                       android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
@@ -200,34 +293,133 @@ jobs:
 
           cat <<'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:orientation="vertical"
               android:background="#080602">
-              <WebView
-                  android:id="@+id/webView"
+
+              <LinearLayout
                   android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_weight="1" />
-              <com.startapp.sdk.ads.banner.Banner
-                  android:id="@+id/startAppBanner"
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:layout_gravity="center_horizontal" />
-          </LinearLayout>
+                  android:layout_height="match_parent"
+                  android:orientation="vertical"
+                  android:background="#080602">
+                  <WebView
+                      android:id="@+id/webView"
+                      android:layout_width="match_parent"
+                      android:layout_height="0dp"
+                      android:layout_weight="1" />
+                  <com.startapp.sdk.ads.banner.Banner
+                      android:id="@+id/startAppBanner"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center" />
+              </LinearLayout>
+
+              <FrameLayout
+                  android:id="@+id/splashOverlay"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="#080602"
+                  android:clickable="true"
+                  android:focusable="true">
+
+                  <LinearLayout
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_gravity="center"
+                      android:gravity="center"
+                      android:orientation="vertical">
+
+                      <FrameLayout
+                          android:layout_width="164dp"
+                          android:layout_height="164dp">
+
+                          <View
+                              android:id="@+id/splashGlow"
+                              android:layout_width="156dp"
+                              android:layout_height="156dp"
+                              android:layout_gravity="center"
+                              android:background="@drawable/gold_glow" />
+
+                          <View
+                              android:id="@+id/splashRingOuter"
+                              android:layout_width="148dp"
+                              android:layout_height="148dp"
+                              android:layout_gravity="center"
+                              android:background="@drawable/gold_ring_outer" />
+
+                          <View
+                              android:id="@+id/splashRingInner"
+                              android:layout_width="118dp"
+                              android:layout_height="118dp"
+                              android:layout_gravity="center"
+                              android:background="@drawable/gold_ring_inner" />
+
+                          <FrameLayout
+                              android:id="@+id/splashLogoCard"
+                              android:layout_width="82dp"
+                              android:layout_height="82dp"
+                              android:layout_gravity="center"
+                              android:background="@drawable/gold_logo_frame"
+                              android:padding="4dp">
+                              <ImageView
+                                  android:layout_width="match_parent"
+                                  android:layout_height="match_parent"
+                                  android:src="@drawable/icon"
+                                  android:scaleType="centerCrop" />
+                          </FrameLayout>
+                      </FrameLayout>
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="16dp"
+                          android:text="ARZET APPS STORE"
+                          android:textColor="#FFD700"
+                          android:textSize="21sp"
+                          android:textStyle="bold"
+                          android:letterSpacing="0.12" />
+
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="4dp"
+                          android:text="24K GOLD LUXURY VAULT"
+                          android:textColor="#EBD99F"
+                          android:textSize="11sp"
+                          android:letterSpacing="0.18" />
+
+                      <FrameLayout
+                          android:layout_width="210dp"
+                          android:layout_height="5dp"
+                          android:layout_marginTop="18dp"
+                          android:background="@drawable/gold_bar_bg">
+                          <View
+                              android:id="@+id/splashProgressFill"
+                              android:layout_width="210dp"
+                              android:layout_height="match_parent"
+                              android:background="@drawable/gold_bar_fill" />
+                      </FrameLayout>
+                  </LinearLayout>
+              </FrameLayout>
+          </FrameLayout>
           EOF
 
           cat <<'EOF' > app/src/main/java/com/arzet/appsstore/MainActivity.kt
           package com.arzet.appsstore
 
+          import android.animation.AnimatorSet
+          import android.animation.ObjectAnimator
+          import android.animation.ValueAnimator
           import android.annotation.SuppressLint
           import android.content.Intent
-          import android.content.pm.PackageManager
           import android.net.Uri
           import android.os.Bundle
           import android.view.View
+          import android.view.animation.DecelerateInterpolator
+          import android.view.animation.LinearInterpolator
           import android.webkit.*
+          import android.widget.FrameLayout
           import android.widget.Toast
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.appcompat.app.AppCompatActivity
@@ -242,8 +434,11 @@ jobs:
           class MainActivity : AppCompatActivity() {
               private lateinit var webView: WebView
               private lateinit var startAppBanner: Banner
+              private var splashOverlay: FrameLayout? = null
+              private var splashAnimSet: AnimatorSet? = null
               private var rewardedAd: StartAppAd? = null
               private var currentStartIoId = "211428665"
+              private var bannerDesiredVisible = true
               private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
 
               // Real Ads ON (false = Real Ads, true = Test Ads)
@@ -269,7 +464,7 @@ jobs:
                       .setReturnAdsEnabled(false)
                       .setCallback {
                           runOnUiThread {
-                              startAppBanner.loadAd()
+                              if (bannerDesiredVisible) startAppBanner.loadAd()
                               preloadRewardedAd()
                           }
                       }
@@ -279,15 +474,25 @@ jobs:
                   setContentView(R.layout.activity_main)
                   webView = findViewById(R.id.webView)
                   startAppBanner = findViewById(R.id.startAppBanner)
+                  splashOverlay = findViewById(R.id.splashOverlay)
+
+                  start4dSplashAnimation()
 
                   startAppBanner.setBannerListener(object : BannerListener {
                       override fun onReceiveAd(view: View) {
-                          startAppBanner.visibility = View.VISIBLE
-                          startAppBanner.showBanner()
+                          if (bannerDesiredVisible) {
+                              startAppBanner.visibility = View.VISIBLE
+                              startAppBanner.showBanner()
+                          }
                       }
                       override fun onFailedToReceiveAd(view: View) {
-                          if (enableTestAds) {
-                              Toast.makeText(this@MainActivity, "Banner No Fill", Toast.LENGTH_SHORT).show()
+                          startAppBanner.visibility = View.GONE
+                          if (bannerDesiredVisible) {
+                              startAppBanner.postDelayed({
+                                  if (!isFinishing && bannerDesiredVisible) {
+                                      startAppBanner.loadAd()
+                                  }
+                              }, 15000)
                           }
                       }
                       override fun onImpression(view: View) {}
@@ -298,14 +503,84 @@ jobs:
                   webView.loadUrl("file:///android_asset/index.html")
               }
 
+              private fun start4dSplashAnimation() {
+                  val overlay = splashOverlay ?: return
+                  val glow = findViewById<View>(R.id.splashGlow)
+                  val ringOuter = findViewById<View>(R.id.splashRingOuter)
+                  val ringInner = findViewById<View>(R.id.splashRingInner)
+                  val logoCard = findViewById<View>(R.id.splashLogoCard)
+                  val progressFill = findViewById<View>(R.id.splashProgressFill)
+
+                  val camDist = 8000f * resources.displayMetrics.density
+                  ringOuter.cameraDistance = camDist
+                  ringInner.cameraDistance = camDist
+                  logoCard.cameraDistance = camDist
+
+                  progressFill.pivotX = 0f
+                  progressFill.scaleX = 0f
+
+                  fun infSpin(view: View, prop: String, vararg vals: Float, dur: Long): ObjectAnimator {
+                      return ObjectAnimator.ofFloat(view, prop, *vals).apply {
+                          duration = dur
+                          repeatCount = ValueAnimator.INFINITE
+                          interpolator = LinearInterpolator()
+                      }
+                  }
+
+                  val barAnim = ObjectAnimator.ofFloat(progressFill, "scaleX", 0f, 1f).apply {
+                      duration = 1950L
+                      interpolator = DecelerateInterpolator()
+                  }
+
+                  splashAnimSet = AnimatorSet().apply {
+                      playTogether(
+                          infSpin(ringOuter, "rotation", 0f, 360f, dur = 1400L),
+                          infSpin(ringOuter, "rotationX", 35f, -35f, 35f, dur = 1800L),
+                          infSpin(ringInner, "rotation", 360f, 0f, dur = 1100L),
+                          infSpin(ringInner, "rotationY", -45f, 45f, -45f, dur = 1600L),
+                          infSpin(logoCard, "rotationY", -14f, 14f, -14f, dur = 1500L),
+                          infSpin(logoCard, "translationY", 0f, -14f, 0f, dur = 1200L),
+                          infSpin(logoCard, "scaleX", 0.94f, 1.06f, 0.94f, dur = 1200L),
+                          infSpin(logoCard, "scaleY", 0.94f, 1.06f, 0.94f, dur = 1200L),
+                          infSpin(glow, "scaleX", 0.85f, 1.28f, 0.85f, dur = 1000L),
+                          infSpin(glow, "scaleY", 0.85f, 1.28f, 0.85f, dur = 1000L),
+                          infSpin(glow, "alpha", 0.45f, 1f, 0.45f, dur = 1000L),
+                          barAnim
+                      )
+                      start()
+                  }
+
+                  overlay.postDelayed({
+                      if (!isFinishing) {
+                          overlay.animate()
+                              .alpha(0f)
+                              .scaleX(1.06f)
+                              .scaleY(1.06f)
+                              .setDuration(280L)
+                              .withEndAction {
+                                  splashAnimSet?.cancel()
+                                  overlay.visibility = View.GONE
+                              }
+                              .start()
+                      }
+                  }, 2000L)
+              }
+
+              override fun onDestroy() {
+                  splashAnimSet?.cancel()
+                  super.onDestroy()
+              }
+
               @SuppressLint("SetJavaScriptEnabled")
               private fun setupWebView() {
+                  webView.setLayerType(View.LAYER_TYPE_HARDWARE, null)
                   webView.settings.apply {
                       javaScriptEnabled = true
                       domStorageEnabled = true
                       allowFileAccess = true
                       allowContentAccess = true
                       mediaPlaybackRequiresUserGesture = false
+                      cacheMode = WebSettings.LOAD_DEFAULT
                   }
                   webView.addJavascriptInterface(WebAppBridge(), "Android")
                   webView.webViewClient = object : WebViewClient() {
@@ -343,33 +618,13 @@ jobs:
                           startActivity(Intent.parseUri(url, Intent.URI_INTENT_SCHEME))
                           return
                       }
-                      if (url.startsWith("http://") || url.startsWith("https://")) {
-                          val probeIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com"))
-                              .addCategory(Intent.CATEGORY_BROWSABLE)
-                          @Suppress("DEPRECATION")
-                          val browsers = packageManager.queryIntentActivities(probeIntent, PackageManager.MATCH_ALL)
-                          val browserIntents = browsers
-                              .map { it.activityInfo.packageName }
-                              .distinct()
-                              .map { pkg ->
-                                  Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-                                      setPackage(pkg)
-                                  }
-                              }
-                              .toMutableList()
-                          if (browserIntents.isNotEmpty()) {
-                              val first = browserIntents.removeAt(0)
-                              val chooser = Intent.createChooser(first, "Open with Browser")
-                              if (browserIntents.isNotEmpty()) {
-                                  chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS, browserIntents.toTypedArray())
-                              }
-                              startActivity(chooser)
-                              return
-                          }
+                      if (url.contains("youtube.com", ignoreCase = true) || url.contains("youtu.be", ignoreCase = true)) {
+                          startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                          return
                       }
                       startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Open with"))
                   } catch (_: Exception) {
-                      Toast.makeText(this, "No browser/app found to open link", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(this, "No app found to open link", Toast.LENGTH_SHORT).show()
                   }
               }
 
@@ -404,13 +659,6 @@ jobs:
                           }
                       }
                       override fun onFailedToReceiveAd(failedAd: Ad?) {
-                          if (enableTestAds) {
-                              Toast.makeText(
-                                  this@MainActivity,
-                                  "Ad Error: ${failedAd?.errorMessage ?: "No Fill / Check App ID"}",
-                                  Toast.LENGTH_LONG
-                              ).show()
-                          }
                           evalJs("window.onStartIoRewardFailed && window.onStartIoRewardFailed();")
                       }
                   })
@@ -431,7 +679,7 @@ jobs:
                                   .setReturnAdsEnabled(false)
                                   .setCallback {
                                       runOnUiThread {
-                                          startAppBanner.loadAd()
+                                          if (bannerDesiredVisible) startAppBanner.loadAd()
                                           preloadRewardedAd()
                                       }
                                   }
@@ -442,8 +690,10 @@ jobs:
 
                   @JavascriptInterface
                   fun setBannerVisible(visible: Boolean) {
+                      bannerDesiredVisible = visible
                       runOnUiThread {
                           startAppBanner.visibility = if (visible) View.VISIBLE else View.GONE
+                          if (visible) startAppBanner.loadAd()
                       }
                   }
 
