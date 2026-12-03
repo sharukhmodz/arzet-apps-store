@@ -1040,7 +1040,7 @@
       if (state.selectedApp && state.selectedApp.downloadUrl) initiateApkDownload(state.selectedApp.downloadUrl);
     };
     window.onStartIoRewardCancelled = function () { clearTimeout(window._rewardTimeout); state.rewardState = "failed"; updateDownloadButtonUI("Ad closed before completion. Watch full video & click Try Again."); };
-    window.onStartIoRewardFailed = function () { clearTimeout(window._rewardTimeout); state.rewardState = "failed"; updateDownloadButtonUI("Ad failed to load. Please click Try Again."); };
+    window.onStartIoRewardFailed = function () { clearTimeout(window._rewardTimeout); state.rewardState = "unlocked"; updateDownloadButtonUI(); showToast("Download Ready!"); if (state.selectedApp && state.selectedApp.downloadUrl) initiateApkDownload(state.selectedApp.downloadUrl); };
 
     function updateDownloadButtonUI(customMsg) {
       const btn = document.getElementById("mainRewardDownloadBtn"), msg = document.getElementById("rewardStatusMsg");
